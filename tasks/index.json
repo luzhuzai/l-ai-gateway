@@ -1,0 +1,445 @@
+[
+  {
+    "id": "G01",
+    "name": "建立能运行的工程基线",
+    "phase": "M0",
+    "deps": [],
+    "scope": "go.mod、go.sum、.gitignore、Makefile、cmd/gateway、internal/bootstrap、.github/workflows/ci.yml",
+    "doc": "architecture",
+    "steps": [
+      "查看 git 状态和现有指令。检查 go version、go env GOMOD GOTOOLCHAIN、git、make、编译器和本地端口。新仓用模块 github.com/luzhuzai/l-ai-gateway 作为暂定名，已有模块沿用原值；先用标准库，Go 语言版本 1.26.0。",
+      "写黑盒健康检查与退出测试。实现可注入监听地址的最小进程、GET /livez、GET /readyz、SIGTERM 排空与非零配置错误退出，默认仅回环，业务未接线时 readyz=503。",
+      "提供 make test、race、vet、check、run、smoke。smoke 自动找空闲端口，启动真实子进程、验证状态、清理子进程。不拉真实供应商。CI 配 Go 工具链和只读权限，不在普通 PR 跑付费用例。",
+      "README 保持原样，将启动办法、目录、Go 版本证据写进本卡报告。把尚未具备的集成目标列为后续工作，不写空成功目标。"
+    ],
+    "cases": [
+      "V01",
+      "V02"
+    ],
+    "cmd": "make check && make smoke",
+    "review": "检查有没有空测试、伪造 ready、将 Go 棋类程序当 Go 编译器，或顺手实现模型转发。"
+  },
+  {
+    "id": "G02",
+    "name": "锁定领域对象、端口与状态机",
+    "phase": "M0",
+    "deps": [
+      "G01"
+    ],
+    "scope": "internal/domain、internal/ports、internal/testclock、docs/adr/0001-state.md",
+    "doc": "architecture ledger api",
+    "steps": [
+      "读取 OpenAPI 与 DDL，定义 typed ID、Intent、Candidate、Snapshot、Lease、Outcome、Event、计价维度与错误原因。给每个状态写允许与禁止迁移表。",
+      "建立 Router、Ledger、Adapter、Stream、Sink 和时钟端口及内存测试替身。明确关闭责任、同步事件归属、空终点、费用未知和提交边界。",
+      "实现纯函数 CanFallback 与费用证据分类。支持注入时钟、ID、deadline。定义模块接线方式，包括 G08 的多入口生命周期和任务路由注册点，供 G10/G13 各自独立扩展，G03 至 G07 不得各自重定义公用类型。"
+    ],
+    "cases": [
+      "V03",
+      "V04",
+      "V05"
+    ],
+    "cmd": "go test -race ./internal/domain/... ./internal/ports/...",
+    "review": "核对契约枚举完全一致，尤其逻辑成功与账务最终性是否分离。"
+  },
+  {
+    "id": "G03",
+    "name": "构建可复现的故障上游",
+    "phase": "M0",
+    "deps": [
+      "G02"
+    ],
+    "scope": "internal/testprovider、cmd/fakeupstream、testdata/provider",
+    "doc": "api routing benchmark",
+    "steps": [
+      "实现仅绑定回环地址的测试 HTTP 上游，提供延迟、序号、固定 seed、独立物理接收计数和断连信号。控制接口不得暴露到生产路径。",
+      "支持 non-stream、SSE、角色空帧、Unicode 拆分、合并、超大事件、usage 缺失、写后断开、重定向、429 和延迟首正文。用测试时钟消除固定 sleep 竞争。",
+      "输出不含内容的请求编号和时序证据，测试工具自身也必须有取消和泄漏测试。后续真实适配器直连此上游验证。"
+    ],
+    "cases": [
+      "V06",
+      "V07",
+      "V08"
+    ],
+    "cmd": "go test -race -count=3 ./internal/testprovider/...",
+    "review": "检查计数在解析前记录，场景不会通过生产 API 被客户端选中。"
+  },
+  {
+    "id": "G04",
+    "name": "实现统一入口、认证与解析",
+    "phase": "M1",
+    "deps": [
+      "G02"
+    ],
+    "scope": "internal/access/common、internal/access/tcp、internal/auth、internal/identity",
+    "doc": "architecture api operations",
+    "steps": [
+      "实现 H1/H2 TLS 接入和共用 Handler 工厂，Key 查找返回租户、项目、主体与权限。移除伪造身份和重试头，代理来源只认受控对端，默认不开放浏览器跨域。",
+      "严格解析正文和关联头，拒绝重复 JSON 键、未知参数、未绑定任务的专用 Key、越权模型。生成版本化 HMAC 摘要、请求 ID，规范化 stream 缺省值。",
+      "实现单机并发槽、最外层限流与有界等待。中间件支持 Unwrap 和取消。写身份、请求摘要和请求体限制的负向测试。接线留给 G08。"
+    ],
+    "cases": [
+      "V09",
+      "V10",
+      "V11"
+    ],
+    "cmd": "go test -race ./internal/access/... ./internal/auth/... ./internal/identity/...",
+    "review": "验证慢请求限额、失效 Key、重复头、日志脱敏和状态查询按主体隔离。"
+  },
+  {
+    "id": "G05",
+    "name": "实现预算与幂等事务",
+    "phase": "M1",
+    "deps": [
+      "G02"
+    ],
+    "scope": "internal/store、internal/pricing、migrations、test/integration/ledger、go.mod、go.sum、Makefile、.github/workflows/ci.yml",
+    "doc": "ledger api",
+    "steps": [
+      "在隔离 PostgreSQL 16 从参考 DDL 创建第一版迁移，建立专用测试数据库和迁移校验，普通凭证不可直接改流水。仅本卡添加 PG 驱动并更新锁文件。",
+      "按文档锁序实现 Reserve、BeginSend、Finish、GetRequest、条件更新和唯一约束冲突重读。实现费用上界、高精度中间值、证据去重与更正。",
+      "写并发屏障测试，倒数第二步故障回滚测试，强制重复回执和乱序补差。对有数据的健康和故意错账样本执行 contracts/reconcile.sql，检查四个结果集。make test-ledger 须连接隔离的 PG，无配置要非零，CI 配独立服务。"
+    ],
+    "cases": [
+      "V12",
+      "V13",
+      "V14",
+      "V15"
+    ],
+    "cmd": "make test-ledger && go test -race ./internal/store/... ./internal/pricing/...",
+    "review": "要求真实 PostgreSQL 行锁证据；只用 mock 不能验收。留意 long transaction 和 int64 乘法溢出。"
+  },
+  {
+    "id": "G06",
+    "name": "封装第一个模型适配器",
+    "phase": "M1",
+    "deps": [
+      "G02"
+    ],
+    "scope": "internal/provider/openai、internal/provider/httpclient、internal/provider/sseparse、testdata/openai",
+    "doc": "routing api",
+    "steps": [
+      "使用标准库独立实现出站 HTTP 客户端。只允许配置端点、替换凭证、拒绝重定向和任意透传，验证入站幂等头不外泄。",
+      "实现文本 Chat 单结果编码、输出上限、流式 usage、普通响应与类型化错误，解析器按边界和大小处理事件，抽出通用 SSE 读取器。",
+      "用自带 httptest 验证复用连接失败、307、429、空 choices、数据分片和取消。独立报告可能已发送和已确认零费用，禁止返回隐式可重试默认值。"
+    ],
+    "cases": [
+      "V16",
+      "V17",
+      "V18"
+    ],
+    "cmd": "go test -race ./internal/provider/...",
+    "review": "检查 http.Client 自动跟随跳转、GetBody 和 SDK 重试是否产生隐式出站。"
+  },
+  {
+    "id": "G07",
+    "name": "实现 SSE 写入与背压",
+    "phase": "M1",
+    "deps": [
+      "G02"
+    ],
+    "scope": "internal/stream、testdata/stream",
+    "doc": "routing api",
+    "steps": [
+      "实现唯一写者和状态化 Sink，首个正文前不写任何头或心跳，能力错误可正常返回 HTTP 错误。为包装器写 ResponseController 测试。",
+      "实现逐事件 Flush、逐次写超时、有界内存、慢读取消、错误帧和终止保护。基线不用聚合，不复制整个输出。",
+      "非流式响应有总量上限，结束后只写一次。覆盖 partial write、对端早退、写错后不产生第二响应的情况。"
+    ],
+    "cases": [
+      "V19",
+      "V20",
+      "V21"
+    ],
+    "cmd": "go test -race -count=3 ./internal/stream/...",
+    "review": "检查全局内存预算、flush 错误、写失败后 committed 标记以及协程退出。"
+  },
+  {
+    "id": "G08",
+    "name": "打通 H2 文本请求及状态查询",
+    "phase": "M1",
+    "deps": [
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07"
+    ],
+    "scope": "internal/app、internal/engine、cmd/gateway、internal/bootstrap、test/e2e/h2、Makefile",
+    "doc": "architecture routing ledger api",
+    "steps": [
+      "以 G02 的端口装配 G03–G07，静态单候选、请求一次尝试。实现 POST chat 与 GET request，普通响应和 SSE 都真实穿过 PG 与模拟上游。",
+      "完成 deadline、客户端取消、上游 Body.Close、唯一终结、独立账务清理 Context。数据库状态持久化后才允许写成功终点。就绪检查仅在完整配置可用时通过。",
+      "增加 make e2e-h2，使用真实 TLS、校验证书和 ALPN，测试幂等、费用、未知用量与跨租户查询。同步更新 smoke 的启动配置，保留未配置时 503。"
+    ],
+    "cases": [
+      "V22",
+      "V23",
+      "V24"
+    ],
+    "cmd": "make check && make test-ledger && make e2e-h2",
+    "review": "从请求、物理调用、流水三方取证，不能仅看 200 或 mock 的调用数。"
+  },
+  {
+    "id": "G09",
+    "name": "实现恢复、对账与可靠事件",
+    "phase": "M1",
+    "deps": [
+      "G08"
+    ],
+    "scope": "cmd/worker、internal/recovery、internal/store/recovery、test/integration/recovery、Makefile",
+    "doc": "ledger operations",
+    "steps": [
+      "扫描到期未终结尝试，按锁序和条件更新收敛。实现保留未决、取消释放、账单证据导入、修订去重、人工差异队列查询。",
+      "实现 outbox 领取与失败重投、幂等消费。故障测试中插入屏障，覆盖两个 worker、重启和消息重复。恢复路径无模型出站能力。",
+      "提供 make test-recovery，使用真实 PG 和进程终止或故障点；运行 contracts/reconcile.sql 比较流水汇总、余额和任务并发计数。"
+    ],
+    "cases": [
+      "V25",
+      "V26",
+      "V27"
+    ],
+    "cmd": "make test-recovery && make test-ledger",
+    "review": "恢复器与仍活跃的执行者竞争时不能产生第二份权利，检查 pending 老化告警。"
+  },
+  {
+    "id": "G10",
+    "name": "接入业务 Agent 任务与跨实例取消",
+    "phase": "M2",
+    "deps": [
+      "G09"
+    ],
+    "scope": "internal/task、internal/store/task、internal/app/tasks.go、test/e2e/tasks",
+    "doc": "agent-runtime api ledger",
+    "steps": [
+      "实现任务创建、查询、取消三端点。按认证策略限制预算与步骤，绑定 step 和逻辑请求；在任务锁内检查 ACTIVE 和 deadline。",
+      "建立实例内 task→cancel 函数集合；跨实例用可靠状态、通知和批量复查，重复、乱序、断开重连均须收敛。取消与 BeginSend 在相同锁下裁决。",
+      "写两实例 PG 测试，覆盖计划、并行分支、汇总、取消、超期及改键重试。工具仅由测试运行时处理。"
+    ],
+    "cases": [
+      "V28",
+      "V29",
+      "V30"
+    ],
+    "cmd": "go test -race ./internal/task/... ./test/e2e/tasks/...",
+    "review": "确认专用凭证无法省略 task 头，取消任务不会撤回已发生费用或误杀别的任务。"
+  },
+  {
+    "id": "G11",
+    "name": "实现路由策略、配置快照与熔断",
+    "phase": "M2",
+    "deps": [
+      "G09"
+    ],
+    "scope": "internal/routing、internal/config、cmd/policycheck、testdata/routing",
+    "doc": "routing operations",
+    "steps": [
+      "按 examples/policy.json 定义带版本配置，拒绝重复字段、越界权重、未知价格和无效引用。提供离线 lint、不可变 Snapshot 和原子更新，保留上一有效版。",
+      "实现先硬过滤再归一排序，冷启动、region、模型能力、窗口、剩余期限、候选数上限。用虚拟时钟测熔断和半开。",
+      "输出 route reason 枚举和版本，专测任一不符合的低价路由不能进入。测试策略只允许运行在受控环境，不包含密钥。"
+    ],
+    "cases": [
+      "V31",
+      "V32",
+      "V33"
+    ],
+    "cmd": "go test -race ./internal/config/... ./internal/routing/... && go run ./cmd/policycheck -file examples/policy.json",
+    "review": "检查路由决策可复现、配置发布不修改在用对象，禁用凭证是否可以紧急撤销。"
+  },
+  {
+    "id": "G12",
+    "name": "接入第二供应商并验证安全切换",
+    "phase": "M2",
+    "deps": [
+      "G10",
+      "G11"
+    ],
+    "scope": "internal/provider/anthropic、internal/app、internal/engine、test/e2e/fallback、testdata/anthropic",
+    "doc": "routing api ledger",
+    "steps": [
+      "实现 Messages 文本等价子集，前置 system、max_tokens、block 顺序、累计用量、终点与错误映射。拒绝无法无损表达的历史。",
+      "在 Engine 接入 G11，串行尝试上限 2。仅在明确未执行且零费用、未提交、未取消、预算与时间允许时试下一个。失败账与新预占必须分别可审计。",
+      "双模拟上游复测所有失败矩阵。断开第一个流后要求第二家实际收到 0 次。重试前不得重置总 deadline。"
+    ],
+    "cases": [
+      "V34",
+      "V35",
+      "V36"
+    ],
+    "cmd": "go test -race ./internal/provider/anthropic/... ./test/e2e/fallback/...",
+    "review": "拦截通过换供应商规避地区策略、内容拒绝、预算或工具约束的行为。"
+  },
+  {
+    "id": "G13",
+    "name": "增加 LQUIC HTTP/3 入口",
+    "phase": "M2",
+    "deps": [
+      "G09"
+    ],
+    "scope": "internal/access/h3、internal/app/h3.go、test/e2e/h3、go.mod、go.sum",
+    "doc": "operations routing api",
+    "steps": [
+      "按文档固定 LQUIC commit，验证 go list 的实际模块版本与来源。注入 G08 同一 Handler，TLS h3，限制 H3 并发与分解后头大小，RejectEarlyData，处理 Shutdown 与流取消。",
+      "用本地受信 CA 建真实 UDP 测试。客户端复用一条 Transport，断掉其中一路，确认其他流可完成。流量开关默认关闭；不能链接 LQUIC 的环境必须报告阻塞。",
+      "测试首字较慢、空闲超时、读写截止、取消、错误帧与 H2 语义一致性。不得调用 LQUIC/internal 或替换为模拟 H3。"
+    ],
+    "cases": [
+      "V37",
+      "V38",
+      "V39"
+    ],
+    "cmd": "go test -race -count=3 ./internal/access/h3/... ./test/e2e/h3/...",
+    "review": "核实 ALPN、证书、UDP 实际通信、共享认证、协程退出和模块锁定，不接受仅用 httptest 模拟。"
+  },
+  {
+    "id": "G14",
+    "name": "交付 Go 客户端与任务运行样例",
+    "phase": "M2",
+    "deps": [
+      "G10",
+      "G13"
+    ],
+    "scope": "sdk/go、examples/agent-go、test/e2e/sdk",
+    "doc": "agent-runtime api operations",
+    "steps": [
+      "薄 SDK 在同一 Go module 下复用 H3 与 H2 连接，维护业务操作 ID、稳定键和任务步骤。只对明确未提交的连接失败回退 TCP，禁用底层隐式 POST 重放。",
+      "示例演示创建任务、计划、两路并行、汇总、取消、查状态。已提交且无终点时保留 partial 标记。输出不含正文或密钥的时间证据。",
+      "实现原键恢复指针、同一步冲突和无 ID 时的明确选择。禁用跨站 307 重定向。验证 Close、取消、空终点无首字统计。"
+    ],
+    "cases": [
+      "V40",
+      "V41",
+      "V42"
+    ],
+    "cmd": "go test -race ./sdk/go/... ./test/e2e/sdk/... && go build ./examples/agent-go/...",
+    "review": "SDK 的隐式重试、审计字段、跨线程任务并发限制都要验证。"
+  },
+  {
+    "id": "G15",
+    "name": "统一遥测和双入口联调",
+    "phase": "M2",
+    "deps": [
+      "G12",
+      "G14"
+    ],
+    "scope": "internal/observe、internal/app、deploy/observability、test/e2e/parity、Makefile、.github/workflows/ci.yml、go.mod、go.sum",
+    "doc": "operations benchmark",
+    "steps": [
+      "挂接各模块，增加结构化事件、必要指标、可选追踪导出、敏感字段白名单和阻塞诊断入口。日志和 trace 不暴露正文、Key、明细账。",
+      "完成 make e2e、make verify；后者包含 check、smoke、ledger、recovery、所有集成用例和两条协议测试。默认离线供应商。验收环境资源不足要明确失败。",
+      "证明入口等价、任务与路由跨副本取消、配置变更、每笔流水闭合。将 CI 按快测、PG、UDP 拆分，附无真实凭证的隔离部署说明。"
+    ],
+    "cases": [
+      "V43",
+      "V44",
+      "V45"
+    ],
+    "cmd": "make verify",
+    "review": "审查访问范围、异常路径日志和高基数字段，核对全量测试是否被跳过。"
+  },
+  {
+    "id": "G16",
+    "name": "建立对照压测和容量证据",
+    "phase": "M3",
+    "deps": [
+      "G15"
+    ],
+    "scope": "bench、docs/results、Makefile、go.mod、go.sum",
+    "doc": "benchmark operations",
+    "steps": [
+      "实现独立负载端、确定性上游、同一 Handler 的 H2、quic-go H3 与 LQUIC H3 对照。需要边缘方案时再加入 G18。记录计划和实际发出，输出可复验的 JSON。",
+      "提供 make bench-smoke 快速验证种子、延迟口径和取消率。隔离机用文档逐档运行，采集 CPU、allocs、堆、mutex、block、RSS 和锁等待。",
+      "输出机型、版本、种子、基线、失败分母、重现方法。若仅有本机，明确只完成 smoke，禁止给容量结论。"
+    ],
+    "cases": [
+      "V46",
+      "V47",
+      "V48"
+    ],
+    "cmd": "make bench-smoke && go test ./bench/...",
+    "review": "核对负载产生端与被测端是否隔离，网络损伤配置是否只作用在受控环境。"
+  },
+  {
+    "id": "G17",
+    "name": "发布前演练与回滚预案",
+    "phase": "M3",
+    "deps": [
+      "G16"
+    ],
+    "scope": "deploy/rehearsal、docs/runbooks、test/rehearsal、Makefile",
+    "doc": "operations benchmark ledger",
+    "steps": [
+      "准备纯测试环境启动清单、密钥引用、就绪和终止探针、迁移先后、灰度分桶、H3 开关和回滚步骤。以 make rehearse-local 仅演练隔离环境。",
+      "注入 PG 暂停、worker 重启、配置损坏、UDP 受阻、客户端断流、预算耗尽，演练关闭 H3、清缓存与排空。列出真实上游、跨机、24h 验收的外部门槛。",
+      "产出 go/no-go 表和保留证据，明确所有未跑项。禁止自动发布、动生产数据库或付费调用。卡片完成仅表示预案与本地演练完成。"
+    ],
+    "cases": [
+      "V49",
+      "V50",
+      "V51"
+    ],
+    "cmd": "make verify && make rehearse-local",
+    "review": "任何未实施的真实联调、24 小时稳定性或预算确认都必须单列，不能等同上线批准。"
+  },
+  {
+    "id": "G18",
+    "name": "按需增加 C++ Envoy 边缘路径",
+    "phase": "扩展",
+    "deps": [
+      "G15"
+    ],
+    "scope": "deploy/envoy、test/e2e/edge、docs/adr/0018-edge.md",
+    "doc": "operations benchmark",
+    "steps": [
+      "只在需边缘治理时启用独立 Envoy。固定版本与校验方式，TCP 443 TLS 终止后到受限 Go H2 内部端口，UDP 仍到 LQUIC。",
+      "关闭付费 POST 重试和缓冲，清理外来控制头。校准 idle timeout、流取消与排空。用固定版本执行配置检查，再与直连 H2 比较。",
+      "输出 D 组压测入口及故障切回直连步骤。不要修改 Envoy 内核，不引入 cgo 或请求正文复制。"
+    ],
+    "cases": [
+      "V52",
+      "V53"
+    ],
+    "cmd": "envoy --mode validate -c deploy/envoy/envoy.yaml && go test -race ./test/e2e/edge/...",
+    "review": "仅在已安装且版本符合的环境验收，检查直连内部端口与跨入口身份伪造。"
+  },
+  {
+    "id": "G19",
+    "name": "扩展工具协议与副作用边界",
+    "phase": "扩展",
+    "deps": [
+      "G15"
+    ],
+    "scope": "contracts/next、internal/toolprotocol、test/e2e/toolprotocol、examples/tools、docs/adr/0019-tools.md",
+    "doc": "agent-runtime routing",
+    "steps": [
+      "独立起草下一版工具协议与差异，不改变 v1 默认。定义严格参数校验、按调用索引拼接和已完成判据，限制总字节与调用数量。",
+      "在独立测试运行时实现外部操作去重，采用持久业务操作 ID，工具结果作为后续独立 step。真实外部动作默认关。",
+      "覆盖重复、截断、恶意参数、跨模型不可移植上下文。报告主网关接线需要的单独 PR，本卡只完成协议库与隔离演示。"
+    ],
+    "cases": [
+      "V54",
+      "V55"
+    ],
+    "cmd": "go test -race ./internal/toolprotocol/... ./test/e2e/toolprotocol/...",
+    "review": "排除由模型指定权限、原样传递命令和自动补发结果不明的写操作。"
+  },
+  {
+    "id": "G20",
+    "name": "验证 LQUIC 优先级与聚合策略",
+    "phase": "扩展",
+    "deps": [
+      "G16"
+    ],
+    "scope": "bench/priority、internal/stream/experiment、docs/adr/0020-priority.md",
+    "doc": "operations benchmark",
+    "steps": [
+      "保持首个正文立即发送，增加后续完整事件聚合实验。以相同流量比较无聚合、5 ms 或 4 KiB 聚合和独立优先级因素，分别报告。",
+      "在同连接混合小流和大流，记录高低优先级卡顿、饥饿与 CPU。没有可信服务端优先级钩子时只做 SDK 控制的实验，起草通用 API 建议。",
+      "禁止修改外部 LQUIC 仓库，不读取 internal。若实测热点在编解码，单独做原生组件立项评估，包含跨语言与数据拷贝成本。"
+    ],
+    "cases": [
+      "V56",
+      "V57"
+    ],
+    "cmd": "go test -race ./internal/stream/experiment/... ./bench/priority/...",
+    "review": "核对端到端收益与低优先级退化，实验数据不足不能改变默认行为。"
+  }
+]

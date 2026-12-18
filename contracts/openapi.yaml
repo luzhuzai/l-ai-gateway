@@ -1,0 +1,370 @@
+openapi: 3.1.0
+info:
+  title: L-AI Gateway 数据面接口
+  version: 0.1.0-draft
+  description: |
+    设计契约，供实现及验收使用。只覆盖文本 Chat 子集和业务 Agent 的任务管理。
+    同一套处理逻辑服务 TCP 与 HTTP/3。生产调用要求 TLS。
+    客户端不提供 tenant_id、project_id 或 principal_id，三者由认证结果绑定。
+    所有 POST 使用严格幂等模式。所有响应返回 X-Request-Id。
+servers:
+  - url: https://gateway.example.com
+    description: 示例地址，接入时替换
+security:
+  - GatewayKey: []
+tags:
+  - name: Chat
+  - name: Governance
+paths:
+  /v1/chat/completions:
+    post:
+      tags: [Chat]
+      operationId: createChatCompletion
+      x-api-operation: chat.completions
+      summary: 发起一次文本生成
+      description: |
+        只支持单个文本选择。关联 Agent 任务时必须同时提供 X-Task-Id 和 X-Step-Id，
+        一个 step 仅绑定一个逻辑请求。新 key 重用该 step 也返回 409。
+        stream=false 返回 JSON。stream=true 在首个有效输出或合法结束事件就绪时提交 200，
+        流内错误不再切换模型。客户端须同时处理非 2xx JSON 错误与 200 流内异常。
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - {name: X-Task-Id, in: header, description: 必须与 X-Step-Id 成对使用, schema: {type: string, format: uuid}}
+        - {name: X-Step-Id, in: header, description: 任务内唯一的逻辑步骤, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChatInput'}
+            example:
+              model: chat-standard
+              messages: [{role: user, content: 为项目周报写一句摘要}]
+              max_completion_tokens: 128
+              stream: true
+      responses:
+        '200':
+          description: 依据请求体 stream 选择媒体类型
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChatOutput'}
+              example:
+                id: chatcmpl-example
+                object: chat.completion
+                created: 1797552000
+                model: chat-standard
+                choices: [{index: 0, message: {role: assistant, content: 本周完成联调。}, finish_reason: stop}]
+                usage: {prompt_tokens: 14, completion_tokens: 7, total_tokens: 21}
+            text/event-stream:
+              schema: {type: string}
+              examples:
+                success:
+                  summary: 内容、结束原因、可选用量、完成标记
+                  value: |
+                    data: {"id":"chatcmpl-example","object":"chat.completion.chunk","created":1797552000,"model":"chat-standard","choices":[{"index":0,"delta":{"role":"assistant","content":"本周完成联调。"},"finish_reason":null}]}
+
+                    data: {"id":"chatcmpl-example","object":"chat.completion.chunk","created":1797552000,"model":"chat-standard","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+                    data: {"id":"chatcmpl-example","object":"chat.completion.chunk","created":1797552000,"model":"chat-standard","choices":[],"usage":{"prompt_tokens":14,"completion_tokens":7,"total_tokens":21}}
+
+                    data: [DONE]
+
+                failed:
+                  summary: 提交后中断，若连接仍可写则通知错误后关流
+                  value: |
+                    data: {"id":"chatcmpl-example","object":"chat.completion.chunk","created":1797552000,"model":"chat-standard","choices":[{"index":0,"delta":{"role":"assistant","content":"本周"},"finish_reason":null}]}
+
+                    event: error
+                    data: {"error":{"type":"upstream_error","code":"upstream_interrupted","message":"上游响应中断","request_id":"018f9c20-1111-7111-8111-111111111111"}}
+
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Failure'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/Failure'}
+        '422': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Limited'}
+        '502': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
+        '504': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /gw/v1/tasks:
+    post:
+      tags: [Governance]
+      operationId: createTask
+      x-api-operation: tasks.create
+      summary: 创建任务并设置整次执行的上限
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateTask'}
+            example:
+              budget_nanos: 25000000
+              deadline_at: '2030-01-01T12:05:00Z'
+              max_steps: 6
+              max_parallel: 2
+              max_attempts: 8
+      responses:
+        '201': {$ref: '#/components/responses/TaskState'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Failure'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/Limited'}
+        default: {$ref: '#/components/responses/Failure'}
+  /gw/v1/tasks/{task_id}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Governance]
+      operationId: getTask
+      summary: 读取当前任务的状态和计数
+      responses:
+        '200': {$ref: '#/components/responses/TaskState'}
+        '401': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+  /gw/v1/tasks/{task_id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      tags: [Governance]
+      operationId: cancelTask
+      x-api-operation: tasks.cancel
+      summary: 关闭任务准入并通知在途调用取消
+      description: |
+        无请求体。接受取消后禁止新 attempt，重复取消读取当前状态。任务终态不倒退。
+        任务取消完成表示网关已结束其本地调用，不保证供应商已停止计算或计费。
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202': {$ref: '#/components/responses/TaskCancelling'}
+        '200': {$ref: '#/components/responses/TaskState'}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        default: {$ref: '#/components/responses/Failure'}
+  /gw/v1/requests/{request_id}:
+    get:
+      tags: [Governance]
+      operationId: getRequest
+      summary: 读取已登记逻辑请求与尝试状态，不保存或重放生成内容
+      parameters:
+        - {name: request_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 按创建顺序返回尝试列表，尚未发起尝试时返回空数组
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestState'}
+              example:
+                request_id: 018f9c20-1111-7111-8111-111111111111
+                api_operation: chat.completions
+                status: CANCELLED
+                attempts:
+                  - attempt_id: 018f9c20-2222-7222-8222-222222222222
+                    status: CANCELLED
+                    billing_status: PENDING
+                    reserved_nanos: 8000000
+        '401': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        default: {$ref: '#/components/responses/Failure'}
+components:
+  securitySchemes:
+    GatewayKey: {type: http, scheme: bearer, description: 项目颁发的网关凭据}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        客户端为每个逻辑操作生成高熵键，网络重试保持不变。推荐 UUID。
+        作用域为租户、项目、主体和操作。规范摘要含路径、关联头和请求体。
+      schema: {type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._~-]+$'}
+      example: 018f9c20-3333-7333-8333-333333333333
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  headers:
+    RequestId:
+      description: 网关请求标识，用于问题定位。冲突时原操作的标识以 error 对象为准。
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    TaskState:
+      description: 任务状态快照
+      headers:
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Task'}
+          example:
+            task_id: 018f9c20-4444-7444-8444-444444444444
+            status: ACTIVE
+            deadline_at: '2030-01-01T12:05:00Z'
+            budget_nanos: 25000000
+            max_steps: 6
+            max_parallel: 2
+            max_attempts: 8
+            steps_used: 0
+            attempts_used: 0
+            current_parallel: 0
+    TaskCancelling:
+      description: 已登记取消，当前仍有调用待终止
+      headers:
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Task'}
+    Failure:
+      description: 提交前失败。业务根据 error.code 决定处置，禁止凭 HTTP 状态自动重放计费请求。
+      headers:
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: 重复提交、同键不同请求、步骤冲突或任务已关闭
+      headers:
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          examples:
+            duplicate:
+              value:
+                error:
+                  type: conflict
+                  code: request_exists
+                  message: 该请求已登记，请按原标识查询状态
+                  request_id: 018f9c20-1111-7111-8111-111111111111
+            keyMismatch:
+              value:
+                error: {type: conflict, code: idempotency_conflict, message: 同一键已绑定不同参数}
+    Limited:
+      description: 预算、速率、并发或任务计数超限。仅临时限流可提示等待秒数。
+      headers:
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+        Retry-After: {description: 可再次尝试前的秒数, schema: {type: integer, minimum: 1}}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    ChatInput:
+      type: object
+      additionalProperties: false
+      required: [model, messages, max_completion_tokens]
+      properties:
+        model: {type: string, minLength: 1, description: 项目授权的逻辑模型别名}
+        messages:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [role, content]
+            properties:
+              role: {type: string, enum: [system, user, assistant]}
+              content: {type: string, minLength: 1}
+        max_completion_tokens: {type: integer, minimum: 1, description: 显式生成上限，仍受项目策略约束}
+        stream: {type: boolean, default: false}
+    ChatOutput:
+      type: object
+      required: [id, object, created, model, choices]
+      properties:
+        id: {type: string, description: 兼容响应标识，状态查询使用响应头的 X-Request-Id}
+        object: {type: string, const: chat.completion}
+        created: {type: integer, description: Unix 时间戳秒}
+        model: {type: string, description: 逻辑模型别名}
+        choices:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            required: [index, message, finish_reason]
+            properties:
+              index: {type: integer, const: 0}
+              message:
+                type: object
+                required: [role, content]
+                properties:
+                  role: {type: string, const: assistant}
+                  content: {type: string}
+              finish_reason: {type: string, enum: [stop, length, content_filter]}
+        usage:
+          type: object
+          description: 仅在有可靠用量时提供，缺失不代表零成本
+          required: [prompt_tokens, completion_tokens, total_tokens]
+          properties:
+            prompt_tokens: {type: integer, minimum: 0}
+            completion_tokens: {type: integer, minimum: 0}
+            total_tokens: {type: integer, minimum: 0}
+    CreateTask:
+      type: object
+      additionalProperties: false
+      required: [budget_nanos, deadline_at, max_steps, max_parallel, max_attempts]
+      properties:
+        budget_nanos: {type: integer, format: int64, minimum: 1, maximum: 9223372036854775807, description: 任务总预算上限，10 亿纳美元等于 1 USD}
+        deadline_at: {type: string, format: date-time, description: 绝对截止时间，创建时须晚于服务端当前时间}
+        max_steps: {type: integer, minimum: 1, maximum: 2147483647, description: 不同逻辑步骤总上限}
+        max_parallel: {type: integer, minimum: 1, maximum: 2147483647, description: 任务内同时在途的尝试上限}
+        max_attempts: {type: integer, minimum: 1, maximum: 2147483647, description: 全任务累计尝试上限，包含内部重试及切换}
+    Task:
+      type: object
+      required: [task_id, status, budget_nanos, deadline_at, max_steps, max_parallel, max_attempts, steps_used, attempts_used, current_parallel]
+      properties:
+        task_id: {type: string, format: uuid}
+        status: {type: string, enum: [ACTIVE, CANCELLING, CANCELLED, EXPIRED, COMPLETED], description: COMPLETED 预留给显式完成接口}
+        budget_nanos: {$ref: '#/components/schemas/CreateTask/properties/budget_nanos'}
+        deadline_at: {$ref: '#/components/schemas/CreateTask/properties/deadline_at'}
+        max_steps: {$ref: '#/components/schemas/CreateTask/properties/max_steps'}
+        max_parallel: {$ref: '#/components/schemas/CreateTask/properties/max_parallel'}
+        max_attempts: {$ref: '#/components/schemas/CreateTask/properties/max_attempts'}
+        steps_used: {type: integer, minimum: 0}
+        attempts_used: {type: integer, minimum: 0}
+        current_parallel: {type: integer, minimum: 0}
+    RequestState:
+      type: object
+      required: [request_id, api_operation, status, attempts]
+      properties:
+        request_id: {type: string, format: uuid}
+        api_operation: {type: string, enum: [chat.completions, tasks.create, tasks.cancel]}
+        task_id: {type: string, format: uuid}
+        step_id: {type: string, format: uuid}
+        status: {type: string, enum: [ACCEPTED, RUNNING, SUCCEEDED, FAILED, CANCELLED, UNKNOWN]}
+        attempts:
+          type: array
+          items:
+            type: object
+            required: [attempt_id, status, billing_status, reserved_nanos]
+            properties:
+              attempt_id: {type: string, format: uuid}
+              status: {type: string, enum: [RESERVED, SENDING, STREAMING, SUCCEEDED, FAILED, CANCELLED, UNKNOWN]}
+              billing_status: {type: string, enum: [HELD, SETTLED, RELEASED, PENDING]}
+              reserved_nanos: {type: integer, format: int64, minimum: 0, description: 本次原始预占额，不等于当前冻结额}
+              charged_nanos: {type: integer, format: int64, minimum: 0, description: 仅在 SETTLED 时返回已确认的内部成本}
+              usage: {$ref: '#/components/schemas/ChatOutput/properties/usage'}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [type, code, message]
+          properties:
+            type: {type: string}
+            code: {type: string}
+            message: {type: string}
+            request_id: {type: string, format: uuid}
+            task_id: {type: string, format: uuid}
