@@ -1,0 +1,17 @@
+{
+  "seed": 31,
+  "events": 2,
+  "json": {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion","choices":[{"index":0,"message":{"role":"assistant","content":"1:d72f9c8b界2:6e51fb48界"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3}},
+  "limited": {"error":{"type":"rate_limit_error","code":"rate_limited","message":"rate limited"}},
+  "stream": [
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"1:d72f9c8b界"},"finish_reason":null}]},
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"2:6e51fb48界"},"finish_reason":null}]},
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]},
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[],"usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3}},
+    "[DONE]"
+  ],
+  "interrupted": [
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"1:d72f9c8b界"},"finish_reason":null}]},
+    {"id":"chatcmpl-fixture","created":1797552000,"model":"fake-text-a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"2:6e51fb48界"},"finish_reason":null}]}
+  ]
+}
