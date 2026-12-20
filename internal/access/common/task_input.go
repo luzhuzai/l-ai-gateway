@@ -75,7 +75,7 @@ func parseTask(data []byte) (TaskInput, bool) {
 	return in, ok && err == io.EOF && !in.DeadlineAt.IsZero() && in.BudgetNanos > 0 && in.MaxAttempts > 0 && in.MaxParallel > 0 && in.MaxSteps > 0
 }
 
-func (g *gateway) taskInput(w http.ResponseWriter, r *http.Request, h http.Header, a *access) domain.Reason {
+func (g *gateway) taskInput(ctx context.Context, w http.ResponseWriter, r *http.Request, h http.Header, a *access) domain.Reason {
 	q := &a.intent.Request
 	path := r.URL.Path
 	a.task = &TaskInput{}
@@ -83,7 +83,7 @@ func (g *gateway) taskInput(w http.ResponseWriter, r *http.Request, h http.Heade
 		if r.Method != "POST" || !validJSONType(h.Get("Content-Type")) {
 			return domain.InvalidRequest
 		}
-		data, reason := readBody(w, r, g.admission.limits.BodyTimeout)
+		data, reason := readBody(ctx, w, r, g.admission.limits.BodyTimeout)
 		if reason != "" {
 			return reason
 		}

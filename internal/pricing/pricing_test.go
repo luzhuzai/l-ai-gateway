@@ -2,6 +2,7 @@ package pricing
 
 import (
 	"math"
+	"math/big"
 	"testing"
 	"time"
 
@@ -100,5 +101,29 @@ func TestCostUSD(t *testing.T) {
 				t.Fatalf("nanos %d, want %d: %v", n, tc.nanos, err)
 			}
 		})
+	}
+}
+
+// Independent integer oracle at both sides of the storage boundary.
+func TestExtremeTariff(t *testing.T) {
+	for _, count := range []int64{0, 1, 999_999, 1_000_000, 1_000_001, math.MaxInt64 - 1} {
+		for _, rate := range []domain.Nanos{0, 1, 999_999, 1_000_000, 1_000_001, math.MaxInt64} {
+			book := domain.PriceBook{Version: "v", InputPerMillion: rate, OutputPerMillion: 1, Fixed: 1}
+			u := domain.Usage{PromptTokens: count, CompletionTokens: 1, TotalTokens: count + 1}
+			wide := new(big.Int).Mul(big.NewInt(count), big.NewInt(int64(rate)))
+			wide.Add(wide, big.NewInt(999_999)).Quo(wide, big.NewInt(1_000_000))
+			wide.Add(wide, big.NewInt(2))
+			got, err := Cost(book, u)
+			if wide.IsInt64() {
+				if err != nil || int64(got) != wide.Int64() {
+					t.Fatalf("count=%d rate=%d got %d, %v want %s", count, rate, got, err, wide)
+				}
+			} else if err != ErrOverflow {
+				t.Fatalf("count=%d rate=%d missing overflow: %v", count, rate, err)
+			}
+		}
+	}
+	if _, err := Cost(domain.PriceBook{}, domain.Usage{}); err != domain.UnsupportedCapability {
+		t.Fatal("missing price version accepted")
 	}
 }

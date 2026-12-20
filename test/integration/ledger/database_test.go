@@ -39,6 +39,13 @@ func (db *database) exec(t *testing.T, sql string, args ...any) {
 
 func setup(t *testing.T) *database {
 	t.Helper()
+	db := setupThrough001(t)
+	db.exec(t, string(read(t, "migrations/002_ledger_guards.sql")))
+	return db
+}
+
+func localConfig(t *testing.T) *pgxpool.Config {
+	t.Helper()
 	url := os.Getenv("TEST_DATABASE_URL")
 	cfg, err := pgxpool.ParseConfig(url)
 	if url == "" || err != nil {
@@ -57,10 +64,16 @@ func setup(t *testing.T) *database {
 		}
 	}
 
+	cc.ConnectTimeout = 4 * time.Second
+	return cfg
+}
+
+func setupThrough001(t *testing.T) *database {
+	t.Helper()
+	cfg := localConfig(t)
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	t.Cleanup(cancel)
-	cc.ConnectTimeout = 4 * time.Second
-	conn, err := pgx.ConnectConfig(ctx, cc.Copy())
+	conn, err := pgx.ConnectConfig(ctx, cfg.ConnConfig.Copy())
 	if err != nil {
 		t.Fatal("cannot connect to isolated test database")
 	}
@@ -103,15 +116,20 @@ func setup(t *testing.T) *database {
 	db.exec(t, string(read(t, "migrations/001_ledger.sql")))
 	db.exec(t, "GRANT USAGE ON SCHEMA "+schema+" TO "+role)
 	db.exec(t, strings.ReplaceAll(string(read(t, "migrations/runtime.sql")), `:"ledger_role"`, role))
-	cfg.MaxConns = 16
-	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
-		_, err := c.Exec(ctx, "SET ROLE "+role+"; SET search_path TO "+schema)
-		return err
-	}
+	configureRuntime(cfg, schema)
 	db.pool, err = pgxpool.NewWithConfig(ctx, cfg)
 	check(t, err)
 	t.Cleanup(db.pool.Close)
 	return db
+}
+
+func configureRuntime(cfg *pgxpool.Config, schema string) {
+	cfg.MaxConns = 16
+	cfg.AfterConnect = func(ctx context.Context, c *pgx.Conn) error {
+		role := pgx.Identifier{schema + "_app"}.Sanitize()
+		_, err := c.Exec(ctx, "SET ROLE "+role+"; SET search_path TO "+pgx.Identifier{schema}.Sanitize())
+		return err
+	}
 }
 
 func TestLedgerPermissions(t *testing.T) {

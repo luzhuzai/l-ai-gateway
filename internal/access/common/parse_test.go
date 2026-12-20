@@ -1,8 +1,10 @@
 package common_test
 
 import (
+	"bufio"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,6 +14,44 @@ import (
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 	"github.com/luzhuzai/l-ai-gateway/internal/identity"
 )
+
+func TestV10ChunkedTrailer(t *testing.T) {
+	calls := 0
+	h := handler(t, config(t), func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.WriteHeader(204)
+	})
+	// HTTP/1 populates undeclared trailers on the original request only
+	// when the chunked reader reaches EOF.
+	for _, tc := range []struct {
+		trailer string
+		want    int
+	}{
+		{"Idempotency-Key: different\r\n", 400},
+		{"X-Step-Id: " + stepID + "\r\n", 400},
+		{"", 204},
+	} {
+		var wire strings.Builder
+		fmt.Fprintf(&wire, "POST %s HTTP/1.1\r\nHost: %s\r\nTransfer-Encoding: chunked\r\n", chatPath, authority)
+		if err := request("one", chat).Header.Write(&wire); err != nil {
+			t.Fatal("writing synthetic headers")
+		}
+		fmt.Fprintf(&wire, "\r\n%x\r\n%s\r\n0\r\n%s\r\n", len(chat), chat, tc.trailer)
+		r, err := http.ReadRequest(bufio.NewReader(strings.NewReader(wire.String())))
+		if err != nil {
+			t.Fatal("invalid test fixture")
+		}
+		r.RemoteAddr = "192.0.2.1:443"
+		w := serve(h, r)
+		r.Body.Close()
+		if w.Code != tc.want {
+			t.Errorf("chunked upload got %d, want %d", w.Code, tc.want)
+		}
+	}
+	if calls != 1 {
+		t.Fatalf("dispatched %d chunked uploads, want 1", calls)
+	}
+}
 
 func TestV10RejectBeforeDispatch(t *testing.T) {
 	calls := 0
@@ -51,6 +91,11 @@ func TestV10RejectBeforeDispatch(t *testing.T) {
 		{"bad host", chat, func(r *http.Request) { r.Host = "foreign.test" }, 400},
 		{"wrong method", chat, func(r *http.Request) { r.Method = "GET" }, 400},
 		{"media type", chat, func(r *http.Request) { r.Header.Set("Content-Type", "text/plain") }, 400},
+		{"duplicate charset", chat, func(r *http.Request) { r.Header.Set("Content-Type", "application/json; charset=utf-8; CHARSET=utf-8") }, 400},
+		{"unknown continuation", chat, func(r *http.Request) { r.Header.Set("Content-Type", "application/json; extra*1=value") }, 400},
+		{"ambiguous charset", chat, func(r *http.Request) {
+			r.Header.Set("Content-Type", "application/json; charset=ascii; charset*=utf-8''utf-8")
+		}, 400},
 		{"compressed", chat, func(r *http.Request) { r.Header.Set("Content-Encoding", "gzip") }, 400},
 		{"missing idempotency", chat, func(r *http.Request) { r.Header.Del("Idempotency-Key") }, 400},
 		{"long idempotency", chat, func(r *http.Request) { r.Header.Set("Idempotency-Key", strings.Repeat("a", 129)) }, 400},
@@ -75,11 +120,13 @@ func TestV10RejectBeforeDispatch(t *testing.T) {
 			}
 		})
 	}
-	for _, name := range []string{"Content-Type", "Authorization", "Idempotency-Key", "X-Task-Id", "X-Step-Id", "Content-Length"} {
+	for _, name := range []string{"Content-Type", "Authorization", "Idempotency-Key", "X-Task-Id", "X-Step-Id", "Content-Length", "Origin", "X-Forwarded-For"} {
 		r := request("one", chat)
 		r.Header.Set("X-Task-Id", taskID)
 		r.Header.Set("X-Step-Id", stepID)
 		r.Header.Set("Content-Length", strconv.Itoa(len(chat)))
+		r.Header.Set("Origin", "https://"+authority)
+		r.Header.Set("X-Forwarded-For", "192.0.2.1")
 		r.Header.Add(name, r.Header.Get(name))
 		if w := serve(h, r); w.Code != 400 {
 			t.Errorf("duplicate %s got %d", name, w.Code)
@@ -88,7 +135,9 @@ func TestV10RejectBeforeDispatch(t *testing.T) {
 	if calls != 0 {
 		t.Fatalf("%d invalid requests dispatched", calls)
 	}
-	if w := serve(h, request("one", limit)); w.Code != 200 || calls != 1 {
+	r := request("one", limit)
+	r.Header.Set("Content-Type", `Application/JSON; Charset="UTF-8"`)
+	if w := serve(h, r); w.Code != 200 || calls != 1 {
 		t.Fatalf("exact limit rejected: %d", w.Code)
 	}
 }
@@ -125,6 +174,11 @@ func TestV11SemanticDigest(t *testing.T) {
 	if first == digest(swapped, "", "") || first == digest(strings.Replace(a, "12", "13", 1), "", "") ||
 		first == digest(strings.Replace(b, "false", "true", 1), "", "") || !got.Required.Stream {
 		t.Fatal("business change not covered")
+	}
+	escaped := digest(strings.Replace(b, `\u0061`, `\ud83d\ude80`, 1), "", "")
+	if escaped == first || escaped != digest(strings.Replace(a, `"a"`, `"🚀"`, 1), "", "") ||
+		first == digest(strings.Replace(a, "system", "assistant", 1), "", "") {
+		t.Fatal("message content, Unicode escape or role canonicalization failed")
 	}
 	linked := digest(a, taskID, stepID)
 	if first == linked || linked != digest(b, strings.ToUpper(taskID), stepID) || linked == digest(a, taskID, subject) || linked == digest(a, subject, stepID) {

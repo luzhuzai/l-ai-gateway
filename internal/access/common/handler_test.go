@@ -72,7 +72,10 @@ func serve(h http.Handler, r *http.Request) *httptest.ResponseRecorder {
 }
 
 func TestV09AuthenticatedScope(t *testing.T) {
-	keys := []auth.Key{key("one", tenantA), key("two", tenantB), key("rotated", tenantA)}
+	otherProject, otherSubject := key("project", tenantA), key("subject", tenantA)
+	otherProject.Principal.Project = taskID
+	otherSubject.Principal.ID = stepID
+	keys := []auth.Key{key("one", tenantA), key("two", tenantB), otherProject, otherSubject, key("rotated", tenantA)}
 	var got []domain.Request
 	h := handler(t, config(t, keys...), func(w http.ResponseWriter, r *http.Request) {
 		intent, ok := common.Chat(r.Context())
@@ -80,11 +83,8 @@ func TestV09AuthenticatedScope(t *testing.T) {
 			string(intent.Request.ID) != w.Header().Get("X-Request-Id") || intent.Request.ID == subject {
 			t.Fatal("missing or forged request identity")
 		}
-		for _, name := range []string{"Authorization", "Cookie", "Idempotency-Key", "X-Tenant-Id", "X-Project-Id",
-			"X-Principal-Id", "X-Envoy-Retry-On", "X-Envoy-Max-Retries", "X-Envoy-Upstream-Rq-Timeout-Ms", "X-Provider", "X-Request-Id"} {
-			if r.Header.Get(name) != "" {
-				t.Errorf("forwarded %s", name)
-			}
+		if len(r.Header) != 0 {
+			t.Error("forwarded client headers")
 		}
 		if r.Body != http.NoBody || r.GetBody != nil {
 			t.Error("raw body still available")
@@ -92,18 +92,24 @@ func TestV09AuthenticatedScope(t *testing.T) {
 		got = append(got, intent.Request)
 		w.WriteHeader(204)
 	})
-	for _, k := range keys {
+	for i, k := range keys {
 		r := request(k.Prefix, chat)
-		for _, name := range []string{"Cookie", "X-Tenant-Id", "X-Project-Id", "X-Principal-Id", "X-Envoy-Retry-On",
+		for _, name := range []string{"Cookie", "X-Idempotency-Key", "X-Tenant-Id", "X-Project-Id", "X-Principal-Id", "X-Envoy-Retry-On",
 			"X-Envoy-Max-Retries", "X-Envoy-Upstream-Rq-Timeout-Ms", "X-Provider", "X-Request-Id"} {
 			r.Header.Set(name, subject)
 		}
-		if w := serve(h, r); w.Code != 204 || got[len(got)-1].Principal != k.Principal {
+		if w := serve(h, r); w.Code != 204 || len(got) != i+1 || got[i].Principal != k.Principal {
 			t.Fatalf("incorrect identity or status %d", w.Code)
 		}
 	}
-	if len(got) != 3 || got[0].KeyHMAC == got[1].KeyHMAC || got[0].KeyHMAC != got[2].KeyHMAC ||
-		got[0].ID == got[2].ID || got[0].KeyHMAC == (domain.Digest{}) {
-		t.Fatal("deduplication must follow authenticated scope across key rotation")
+	for i, q := range got {
+		if q.KeyHMAC == (domain.Digest{}) || q.BodyHMAC != got[0].BodyHMAC {
+			t.Fatal("missing key digest or credential-dependent body digest")
+		}
+		for _, prior := range got[:i] {
+			if q.ID == prior.ID || (q.KeyHMAC == prior.KeyHMAC) != (q.Principal == prior.Principal) {
+				t.Fatal("request ID reused or key digest inconsistent with authenticated scope")
+			}
+		}
 	}
 }

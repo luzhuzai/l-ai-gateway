@@ -32,6 +32,28 @@ func TestPinnedCost(t *testing.T) {
 	}
 }
 
+func TestPendingReceipt(t *testing.T) {
+	a := locked{billing: domain.Pending, status: domain.AttemptCancelled,
+		meta: facts{Execution: domain.PossiblySent, Cancel: true}}
+	late := domain.Outcome{Status: a.status, DeliveryFailed: true, Evidence: domain.Evidence{Execution: domain.Executed}}
+	a.meta = a.receipt(late, domain.Pending)
+	want := facts{Execution: domain.Executed, Cancel: true, DeliveryFailed: true}
+	for _, execution := range []domain.Execution{domain.ExecutionUnknown, domain.PossiblySent, domain.Executed} {
+		replay := domain.Outcome{Status: a.status, Evidence: domain.Evidence{Execution: execution}}
+		if got := a.receipt(replay, domain.Pending); got != want {
+			t.Fatalf("execution %d: lost facts %+v", execution, got)
+		}
+	}
+	free := domain.Outcome{Status: a.status, Evidence: domain.Evidence{Execution: domain.NotExecuted, Cost: domain.NoCharge}}
+	if _, err := classify(free, a); !errors.Is(err, domain.ErrInvalidEvidence) {
+		t.Fatalf("release after execution: %v", err)
+	}
+	a.meta.Execution = domain.NotExecuted
+	if _, err := classify(late, a); !errors.Is(err, domain.ErrInvalidEvidence) {
+		t.Fatalf("conflicting execution: %v", err)
+	}
+}
+
 func TestFallbackVetoes(t *testing.T) {
 	now := time.Unix(1, 0)
 	a := locked{status: domain.Sending, billing: domain.Held, request: domain.Running}

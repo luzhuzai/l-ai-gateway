@@ -39,7 +39,11 @@ func New(ln net.Listener, base *tls.Config, shared http.Handler, maxConnections 
 		listener: &listener{Listener: ln, slots: make(chan struct{}, maxConnections), closed: make(chan struct{})},
 		http: &http.Server{
 			TLSConfig: cfg, Protocols: &protocols, Handler: shared,
-			ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second,
+			// A stream reset also needs the connection writer. Bound a stalled
+			// socket independently of per-stream deadlines and idle SSE gaps.
+			HTTP2:                        &http.HTTP2Config{WriteByteTimeout: 5 * time.Second},
+			DisableGeneralOptionsHandler: true, // apply shared limits and auth to OPTIONS * too
+			ReadHeaderTimeout:            5 * time.Second, ReadTimeout: 20 * time.Second,
 			WriteTimeout: 125 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16 << 10,
 			// net/http diagnostics may include untrusted handshakes or panic values.
 			ErrorLog: log.New(io.Discard, "", 0),

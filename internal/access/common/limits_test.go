@@ -84,6 +84,23 @@ func TestCancellationAndUnwrap(t *testing.T) {
 	})
 }
 
+func TestUploadBoundByRequestDeadline(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		cfg := config(t)
+		cfg.Limits.RequestTimeout = time.Second
+		h := handler(t, cfg, func(http.ResponseWriter, *http.Request) { t.Error("incomplete upload dispatched") })
+		rd, wr := io.Pipe()
+		defer rd.Close()
+		defer wr.Close()
+		r := request("one", chat)
+		r.Body = rd
+		start := time.Now()
+		if w := serve(h, r); w.Code != 504 || time.Since(start) != cfg.Limits.RequestTimeout {
+			t.Fatalf("slow upload got %d after %v", w.Code, time.Since(start))
+		}
+	})
+}
+
 func TestTokenBuckets(t *testing.T) {
 	for _, level := range []string{"global", "tenant", "credential"} {
 		t.Run(level, func(t *testing.T) {
@@ -148,6 +165,45 @@ func TestExpiryDuringUpload(t *testing.T) {
 		wr.Close()
 		if status := <-done; status != 401 {
 			t.Fatalf("got %d want 401", status)
+		}
+	})
+}
+
+func TestRevocationWhileQueued(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		cfg := config(t, key("one", tenantA), key("queued", tenantB))
+		cfg.Limits.MaxActive, cfg.Limits.MaxWaiting = 1, 1
+		release := make(chan struct{})
+		calls := 0
+		h := handler(t, cfg, func(w http.ResponseWriter, r *http.Request) {
+			calls++
+			<-release
+			w.WriteHeader(204)
+		})
+		first := make(chan int, 1)
+		go func() { first <- serve(h, request("one", chat)).Code }()
+		synctest.Wait()
+
+		// The second caller passed authentication, but has not sent a body.
+		rd, wr := io.Pipe()
+		defer rd.Close()
+		defer wr.Close()
+		r := request("queued", chat)
+		r.Body = rd
+		second := make(chan int, 1)
+		go func() { second <- serve(h, r).Code }()
+		synctest.Wait()
+		cfg.Keys.Revoke("queued")
+		start := time.Now()
+		close(release)
+		if <-first != 204 {
+			t.Fatal("first request failed")
+		}
+		if status := <-second; status != 401 || calls != 1 || !time.Now().Equal(start) {
+			t.Fatalf("revoked caller got %d after %v, want immediate 401", status, time.Since(start))
+		}
+		if w := serve(h, request("one", chat)); w.Code != 204 || calls != 2 {
+			t.Fatal("lost slot after rejecting revoked caller")
 		}
 	})
 }

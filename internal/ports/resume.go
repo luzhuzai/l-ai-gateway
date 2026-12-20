@@ -47,8 +47,17 @@ func ReadStream(parent context.Context, a domain.Attempt, first Stream, resume R
 			return err
 		}
 		e, err := current.Next(ctx)
-		if ctx.Err() != nil {
-			return ctx.Err()
+		if cancelled := ctx.Err(); cancelled != nil {
+			// Cancellation stops delivery and resumption, but cannot erase
+			// execution or usage evidence returned by the same read.
+			var failure *domain.Failure
+			if errors.As(err, &failure) {
+				if errors.Is(err, cancelled) {
+					return err
+				}
+				return errors.Join(cancelled, err)
+			}
+			return cancelled
 		}
 		if err != nil {
 			// Only an upstream transport interruption can request a new read.

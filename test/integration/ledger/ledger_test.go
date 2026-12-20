@@ -19,7 +19,11 @@ func id(n int) string { return fmt.Sprintf("00000000-0000-4000-8000-%012d", n) }
 
 func fixture(t *testing.T, taskLimit int64) (*database, *store.Ledger, domain.Reservation) {
 	t.Helper()
-	db := setup(t)
+	return seedLedger(t, setup(t), taskLimit)
+}
+
+func seedLedger(t *testing.T, db *database, taskLimit int64) (*database, *store.Ledger, domain.Reservation) {
+	t.Helper()
 	var now time.Time
 	check(t, db.admin.QueryRow(db.ctx, "SELECT clock_timestamp()").Scan(&now))
 	deadline := now.Add(time.Hour)
