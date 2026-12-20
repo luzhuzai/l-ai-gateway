@@ -15,7 +15,7 @@ func HealthHandler() http.Handler {
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
-		// No business dependencies are wired yet.
+		// Health-only mode has no business dependencies.
 		http.Error(w, "not ready", http.StatusServiceUnavailable)
 	})
 	return mux

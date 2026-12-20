@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -25,10 +26,22 @@ func TestGatewayProcess(t *testing.T) {
 		t.Fatalf("build: %v: %s", err, out)
 	}
 
+	t.Run("incomplete configuration fails closed", func(t *testing.T) {
+		ctx, stop := context.WithTimeout(t.Context(), 5*time.Second)
+		defer stop()
+		path := filepath.Join(t.TempDir(), "config.json")
+		if err := os.WriteFile(path, []byte(`{"DatabaseURL":"sensitive-marker"}`), 0600); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.CommandContext(ctx, exe, "-listen", "127.0.0.1:0", "-config", path).CombinedOutput()
+		if err == nil || ctx.Err() != nil || !bytes.Contains(out, []byte("configuration")) || bytes.Contains(out, []byte("sensitive-marker")) || bytes.Contains(out, []byte("listening")) {
+			t.Fatal("partial config started or leaked diagnostics")
+		}
+	})
 	t.Run("health and SIGTERM", func(t *testing.T) {
 		ctx, stop := context.WithTimeout(t.Context(), 10*time.Second)
 		defer stop()
-		cmd := exec.CommandContext(ctx, exe, "-listen", "127.0.0.1:0")
+		cmd := exec.CommandContext(ctx, exe, "-listen", "127.0.0.1:0", "-config", "")
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr
 		stdout, err := cmd.StdoutPipe()
