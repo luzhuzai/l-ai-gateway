@@ -96,6 +96,27 @@ func TestSharedTLS(t *testing.T) {
 	h1, h2 := transport(false), transport(true)
 	defer h1.CloseIdleConnections()
 	defer h2.CloseIdleConnections()
+	t.Run("options", func(t *testing.T) {
+		// OPTIONS * must pass through the same admission and authentication
+		// checks even though net/http can answer it directly.
+		for _, tr := range []*http.Transport{h1, h2} {
+			r, err := http.NewRequestWithContext(ctx, "OPTIONS", "https://"+ln.Addr().String(), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.Host, r.URL.Path = authority, "*"
+			res, err := tr.RoundTrip(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = io.Copy(io.Discard, res.Body)
+			res.Body.Close()
+			if err != nil || res.StatusCode != 401 || res.Header.Get("X-Request-Id") == "" ||
+				res.Header.Get("Access-Control-Allow-Origin") != "" {
+				t.Errorf("%s OPTIONS * got %d, want correlated authentication failure", res.Proto, res.StatusCode)
+			}
+		}
+	})
 	send := func(ctx context.Context, tr *http.Transport, step string) error {
 		r, err := http.NewRequestWithContext(ctx, "POST", "https://"+ln.Addr().String()+chatPath, strings.NewReader(chat))
 		if err != nil {

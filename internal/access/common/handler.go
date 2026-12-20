@@ -105,7 +105,16 @@ func LookupRequest(ctx context.Context, ledger ports.Ledger) (domain.RequestStat
 	if a == nil || a.target == "" || !Authorized(ctx) {
 		return domain.RequestState{}, domain.NotFound
 	}
-	return ledger.GetRequest(ctx, a.intent.Request.Principal, a.target)
+	state, err := ledger.GetRequest(ctx, a.intent.Request.Principal, a.target)
+	if err != nil {
+		return domain.RequestState{}, err
+	}
+	// A read can outlive the credential. Never expose a stale grant or a
+	// result for a different request, even if the ledger reports success.
+	if state.ID != a.target || !Authorized(ctx) {
+		return domain.RequestState{}, domain.NotFound
+	}
+	return state, nil
 }
 
 func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -127,13 +136,14 @@ func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), g.admission.limits.RequestTimeout)
 	defer cancel()
-	r = r.WithContext(ctx)
-	if reason := g.handle(w, r, domain.RequestID(id)); reason != "" && !errors.Is(ctx.Err(), context.Canceled) {
+	// Keep the original request through EOF. net/http can assign Trailer
+	// while reading the body, which a WithContext copy would not observe.
+	if reason := g.handle(ctx, w, r, domain.RequestID(id)); reason != "" && !errors.Is(ctx.Err(), context.Canceled) {
 		reject(w, r, reason)
 	}
 }
 
-func (g *gateway) handle(w http.ResponseWriter, r *http.Request, id domain.RequestID) domain.Reason {
+func (g *gateway) handle(ctx context.Context, w http.ResponseWriter, r *http.Request, id domain.RequestID) domain.Reason {
 	h, ok := headers(r)
 	if !ok || !strings.EqualFold(r.Host, g.authority) || r.URL.RawQuery != "" || r.URL.ForceQuery ||
 		r.URL.RawPath != "" || r.URL.User != nil || r.URL.Fragment != "" {
@@ -168,7 +178,6 @@ func (g *gateway) handle(w http.ResponseWriter, r *http.Request, id domain.Reque
 		(r.Method != "POST" && h.Get("Idempotency-Key") != "") {
 		return domain.InvalidRequest
 	}
-	ctx := r.Context()
 	if !g.admission.acquire(ctx) {
 		if ctx.Err() != nil {
 			return domain.DeadlineExceeded
@@ -179,10 +188,15 @@ func (g *gateway) handle(w http.ResponseWriter, r *http.Request, id domain.Reque
 	if ctx.Err() != nil {
 		return domain.DeadlineExceeded
 	}
+	// A queued credential may have expired or been revoked. Do not spend
+	// an upload timeout holding the slot for an unauthorized caller.
+	if !g.keys.Active(key.Prefix, g.admission.clock.Now()) {
+		return domain.Unauthorized
+	}
 	deadline, _ := ctx.Deadline()
 	a := &access{gateway: g, prefix: key.Prefix, ip: ip}
 	a.intent.Request = domain.Request{ID: id, Principal: key.Principal, Ref: ref, Deadline: deadline}
-	if reason := g.parse(w, r, h, key, a); reason != "" {
+	if reason := g.parse(ctx, w, r, h, key, a); reason != "" {
 		return reason
 	}
 
@@ -200,7 +214,7 @@ func (g *gateway) handle(w http.ResponseWriter, r *http.Request, id domain.Reque
 	return ""
 }
 
-func (g *gateway) parse(w http.ResponseWriter, r *http.Request, h http.Header, key auth.Key, a *access) domain.Reason {
+func (g *gateway) parse(ctx context.Context, w http.ResponseWriter, r *http.Request, h http.Header, key auth.Key, a *access) domain.Reason {
 	switch path := r.URL.Path; {
 	case path == chatPath:
 		if r.Method != "POST" || !validJSONType(h.Get("Content-Type")) {
@@ -210,7 +224,7 @@ func (g *gateway) parse(w http.ResponseWriter, r *http.Request, h http.Header, k
 		if key.RequireTask && q.Ref.Task == "" {
 			return domain.Forbidden
 		}
-		data, reason := readBody(w, r, g.admission.limits.BodyTimeout)
+		data, reason := readBody(ctx, w, r, g.admission.limits.BodyTimeout)
 		if reason != "" {
 			return reason
 		}
@@ -240,7 +254,7 @@ func (g *gateway) parse(w http.ResponseWriter, r *http.Request, h http.Header, k
 			}
 			return domain.NotFound
 		}
-		return g.taskInput(w, r, h, a)
+		return g.taskInput(ctx, w, r, h, a)
 	default:
 		return domain.NotFound
 	}

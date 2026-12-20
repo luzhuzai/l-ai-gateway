@@ -2,6 +2,7 @@ package common_test
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"log"
 	"net/http"
@@ -16,6 +17,51 @@ import (
 	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 	"github.com/luzhuzai/l-ai-gateway/internal/ports/porttest"
 )
+
+type lookupLedger struct {
+	ports.Ledger
+	duringRead func()
+	resultID   domain.RequestID
+}
+
+func (l lookupLedger) GetRequest(context.Context, domain.Principal, domain.RequestID) (domain.RequestState, error) {
+	l.duringRead()
+	return domain.RequestState{ID: l.resultID, Status: domain.Running}, nil
+}
+
+func TestLookupBeforeDisclosure(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		resultID domain.RequestID
+		revoke   bool
+	}{
+		{"revoked during read", subject, true},
+		{"different request returned", taskID, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := config(t)
+			read := false
+			l := lookupLedger{resultID: tc.resultID, duringRead: func() {
+				read = true
+				if tc.revoke {
+					cfg.Keys.Revoke("one")
+				}
+			}}
+			h := handler(t, cfg, func(w http.ResponseWriter, r *http.Request) {
+				state, err := common.LookupRequest(r.Context(), l)
+				if !errors.Is(err, domain.NotFound) || state.ID != "" || state.Status != "" {
+					t.Error("disclosed status without matching request and active credential")
+				}
+				w.WriteHeader(404)
+			})
+			r := httptest.NewRequest("GET", "https://"+authority+"/gw/v1/requests/"+subject, nil)
+			r.Header.Set("Authorization", "Bearer "+token("one"))
+			if w := serve(h, r); w.Code != 404 || !read {
+				t.Fatal("expected a scoped read followed by 404")
+			}
+		})
+	}
+}
 
 func TestScopedLookup(t *testing.T) {
 	owner, other, projectKey, denied := key("one", tenantA), key("other", tenantA), key("project", tenantA), key("denied", tenantA)

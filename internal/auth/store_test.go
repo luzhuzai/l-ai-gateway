@@ -52,3 +52,31 @@ func TestLookupAndRevoke(t *testing.T) {
 		t.Fatal("missing project")
 	}
 }
+
+func TestChatGrantBoundToPrincipalAndTask(t *testing.T) {
+	p := domain.Principal{Tenant: "tenant", Project: "project", ID: "principal"}
+	k := auth.Key{Principal: p, RequireTask: true, Models: []string{"text"}, MaxCompletionTokens: 10}
+	valid := domain.Intent{
+		Request: domain.Request{Principal: p, Operation: domain.ChatCompletions, Ref: domain.TaskRef{Task: "task", Step: "step"}},
+		Model:   "text", MaxCompletionTokens: 10,
+	}
+	if !k.Allows(valid) {
+		t.Fatal("matching chat permission denied")
+	}
+	for name, change := range map[string]func(*domain.Intent){
+		"tenant":    func(i *domain.Intent) { i.Request.Principal.Tenant = "other" },
+		"project":   func(i *domain.Intent) { i.Request.Principal.Project = "other" },
+		"principal": func(i *domain.Intent) { i.Request.Principal.ID = "other" },
+		"operation": func(i *domain.Intent) { i.Request.Operation = domain.TasksCancel },
+		"task only": func(i *domain.Intent) { i.Request.Ref.Step = "" },
+		"unbound":   func(i *domain.Intent) { i.Request.Ref = domain.TaskRef{} },
+		"unbounded": func(i *domain.Intent) { i.MaxCompletionTokens = 0 },
+		"model":     func(i *domain.Intent) { i.Model = "other" },
+	} {
+		i := valid
+		change(&i)
+		if k.Allows(i) {
+			t.Errorf("accepted mismatched grant for %s", name)
+		}
+	}
+}

@@ -48,6 +48,11 @@ func headers(r *http.Request) (http.Header, bool) {
 }
 
 func validJSONType(s string) bool {
+	// Only one optional charset is supported. ParseMediaType coalesces
+	// duplicates and can drop or replace parameters via MIME continuations.
+	if strings.Count(s, ";") > 1 || strings.Contains(s, "*") {
+		return false
+	}
 	typ, params, err := mime.ParseMediaType(s)
 	return err == nil && typ == "application/json" &&
 		(len(params) == 0 || (len(params) == 1 && strings.EqualFold(params["charset"], "utf-8")))

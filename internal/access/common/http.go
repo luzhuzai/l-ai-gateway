@@ -17,11 +17,11 @@ type response struct{ http.ResponseWriter }
 
 func (w response) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
-func readBody(w http.ResponseWriter, r *http.Request, timeout time.Duration) ([]byte, domain.Reason) {
+func readBody(parent context.Context, w http.ResponseWriter, r *http.Request, timeout time.Duration) ([]byte, domain.Reason) {
 	if r.Body == nil {
 		return nil, domain.InvalidRequest
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), timeout)
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	deadline, _ := ctx.Deadline()
 	rc := http.NewResponseController(w)

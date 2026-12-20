@@ -44,9 +44,13 @@ type Key struct {
 	ManageTasks         bool
 }
 
+// Allows checks a parsed chat against this grant. Callers still need Active
+// before sending, and task ownership is checked against the ledger.
 func (k Key) Allows(i domain.Intent) bool {
-	return (!k.RequireTask || i.Request.Ref.Task != "") &&
-		i.MaxCompletionTokens <= k.MaxCompletionTokens && slices.Contains(k.Models, i.Model)
+	q := i.Request
+	return q.Operation == domain.ChatCompletions && k.Principal.Valid() && q.Principal == k.Principal &&
+		q.Ref.ValidFor(q.Operation) && (!k.RequireTask || q.Ref.Task != "") &&
+		i.MaxCompletionTokens > 0 && i.MaxCompletionTokens <= k.MaxCompletionTokens && slices.Contains(k.Models, i.Model)
 }
 
 // Store accepts overlapping credentials for rotation. Revocation is immediate
