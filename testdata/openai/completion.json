@@ -1,0 +1,1 @@
+{"id":"gen-1","object":"chat.completion","model":"fake-text-a","created":1797552000,"choices":[{"index":0,"message":{"role":"assistant","content":"界"},"finish_reason":"length"}],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}}
