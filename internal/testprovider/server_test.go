@@ -190,6 +190,26 @@ func TestV07ReceivedBeforeDisconnect(t *testing.T) {
 	}
 }
 
+func TestV07DisconnectBeforeContinue(t *testing.T) {
+	records := make(chan testprovider.Evidence, 2)
+	s, _ := start(t, testprovider.Config{
+		Fault: "disconnect-before", Observe: func(e testprovider.Evidence) { records <- e },
+	})
+	c := dial(t, s)
+	// A client waiting for 100 Continue sends no body until the server replies.
+	if _, err := fmt.Fprintf(c, "POST %s HTTP/1.1\r\nHost: localhost\r\nExpect: 100-continue\r\nContent-Length: %d\r\n\r\n", chat, len(stream)); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := c.Read(make([]byte, 1)); n != 0 || err != io.EOF {
+		t.Fatalf("expected disconnect without even a provisional response, got %d byte(s), error %v", n, err)
+	}
+	begin, end := receive(t, records), receive(t, records)
+	if begin.Outcome != "received" || begin.Number != 1 || end.Number != begin.Number ||
+		end.Outcome != "disconnect-before" || end.Sent != 0 || !end.FirstContentAt.IsZero() || s.Received() != 1 {
+		t.Fatalf("unexpected disconnect evidence: %+v, %+v", begin, end)
+	}
+}
+
 // Wait for registration before advancing virtual time, including when the
 // client reads a flushed event before the writer schedules the next one.
 type observedClock struct {
@@ -245,6 +265,45 @@ func TestV08CancelAfterThirdEvent(t *testing.T) {
 	}
 }
 
+func TestCancelDuringFirstDelay(t *testing.T) {
+	const delay = 300 * time.Millisecond
+	clock := &observedClock{testclock.New(time.Unix(1, 0)), make(chan scheduled, 2)}
+	records := make(chan testprovider.Evidence, 4)
+	s, client := start(t, testprovider.Config{
+		Role: true, Events: 1, FirstDelay: delay, Clock: clock,
+		Observe: func(e testprovider.Evidence) { records <- e },
+	})
+	client.Timeout = 3 * waitLimit
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	first := post(t, ctx, client, s.URL+chat, stream)
+	r := bufio.NewReader(io.LimitReader(first.Body, 8192))
+	if c := decode(t, event(t, r)); len(c.Choices) != 1 || c.Choices[0].Delta.Role != "assistant" || c.Choices[0].Delta.Content != "" {
+		t.Fatal("expected only a role before the delay")
+	}
+	firstID, timer := receive(t, records).Number, receive(t, clock.armed)
+	second := post(t, t.Context(), client, s.URL+chat, stream)
+	secondID := receive(t, records).Number
+	receive(t, clock.armed)
+
+	// Both senders are waiting for the same tick. Only the first should exit.
+	cancel()
+	end := receive(t, records)
+	if end.Number != firstID || end.Outcome != "cancelled" || end.Sent != 0 ||
+		!end.FirstContentAt.IsZero() || timer.Stop() {
+		t.Fatalf("cancelled role-only stream left content or a timer: %+v", end)
+	}
+	clock.Advance(delay)
+	if !bytes.HasSuffix(readBody(t, second), []byte("data: [DONE]\n\n")) {
+		t.Fatal("cancellation interrupted the other stream")
+	}
+	end = receive(t, records)
+	if end.Number != secondID || firstID == secondID || end.Outcome != "complete" ||
+		end.Sent != 1 || end.FirstContentAt.Sub(end.ReceivedAt) != delay || s.Received() != 2 {
+		t.Fatalf("unexpected second stream evidence: %+v", end)
+	}
+}
+
 func TestRejectUnsafeConfig(t *testing.T) {
 	for _, cfg := range []testprovider.Config{
 		{Listen: ":0"}, {Listen: "0.0.0.0:0"}, {Listen: "[::]:0"}, {Listen: "localhost:0"},
@@ -274,6 +333,7 @@ func TestNoHTTPControls(t *testing.T) {
 	req.Header.Set("X-Test-Scenario", "429")
 	req.Header.Set("X-Fault", "disconnect-after")
 	req.Header.Set("X-Request-Id", "untrusted")
+	req.Header.Set("Expect", "100-continue")
 	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)

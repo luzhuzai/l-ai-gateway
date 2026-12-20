@@ -168,6 +168,12 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) respond(w http.ResponseWriter, r *http.Request, e *Evidence) (string, error) {
+	// Reading an Expect: 100-continue body would send a provisional response.
+	// Abort without reading and prevent net/http from waiting for that body
+	// when it drains the request on close.
+	if s.cfg.Fault == "disconnect-before" && r.Header.Get("Expect") != "" {
+		return s.cfg.Fault, http.NewResponseController(w).SetReadDeadline(time.Now())
+	}
 	// Read through EOF so net/http can detect client disconnects while the
 	// sender is waiting. Only the standard stream switch affects output.
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
