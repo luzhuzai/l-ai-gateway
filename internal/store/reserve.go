@@ -19,18 +19,50 @@ type requestRow struct {
 	deadline time.Time
 }
 
+func validIdentity(q domain.Request) bool {
+	return validPrincipal(q.Principal) && q.Operation == domain.ChatCompletions && q.Ref.ValidFor(q.Operation) &&
+		(q.Ref.Task == "" || validID(q.Ref.Task) && validID(q.Ref.Step)) &&
+		q.KeyHMAC != (domain.Digest{}) && q.BodyHMAC != (domain.Digest{})
+}
+
+// LookupRequest is only for an authenticated, authorized request. A miss is
+// advisory: Reserve still arbitrates concurrent inserts and step conflicts.
+func (l *Ledger) LookupRequest(ctx context.Context, q domain.Request) (domain.RequestID, error) {
+	if !validIdentity(q) {
+		return "", domain.InvalidRequest
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	row, err := lookup(ctx, l.pool, q, false)
+	if err != nil {
+		return "", err
+	}
+	if row.id == "" {
+		return "", domain.NotFound
+	}
+	return row.id, nil
+}
+
+type rowQuerier interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
 // Prefer key conflicts over step conflicts, even when both constraints match.
-func lookup(ctx context.Context, tx pgx.Tx, q domain.Request) (requestRow, error) {
+func lookup(ctx context.Context, db rowQuerier, q domain.Request, lock bool) (requestRow, error) {
 	var row requestRow
 	var sameKey, sameBody, sameRef bool
 	p := q.Principal
-	err := tx.QueryRow(ctx, `SELECT request_id::text,status,config_version,deadline_at,
+	sql := `SELECT request_id::text,status,config_version,deadline_at,
 			key_hmac=$4,body_hmac=$5,
 			task_id IS NOT DISTINCT FROM nullif($6,'')::uuid AND step_id IS NOT DISTINCT FROM nullif($7,'')::uuid
 		FROM gateway_requests
 		WHERE tenant_id=$1 AND project_id=$2 AND principal_id=$3 AND api_operation='chat.completions'
 		  AND (key_hmac=$4 OR (task_id=nullif($6,'')::uuid AND step_id=nullif($7,'')::uuid))
-		ORDER BY (key_hmac=$4) DESC LIMIT 1 FOR UPDATE`,
+		ORDER BY (key_hmac=$4) DESC LIMIT 1`
+	if lock {
+		sql += " FOR UPDATE"
+	}
+	err := db.QueryRow(ctx, sql,
 		p.Tenant, p.Project, p.ID, q.KeyHMAC[:], q.BodyHMAC[:], q.Ref.Task, q.Ref.Step).
 		Scan(&row.id, &row.status, &row.config, &row.deadline, &sameKey, &sameBody, &sameRef)
 	switch {
@@ -53,10 +85,7 @@ func duplicate(row requestRow) error {
 
 func (l *Ledger) Reserve(ctx context.Context, r domain.Reservation) (domain.Lease, error) {
 	q := r.Request
-	if !validPrincipal(q.Principal) || !validID(q.ID) || !validID(r.AttemptID) ||
-		q.Operation != domain.ChatCompletions || !q.Ref.ValidFor(q.Operation) ||
-		q.Ref.Task != "" && (!validID(q.Ref.Task) || !validID(q.Ref.Step)) ||
-		q.KeyHMAC == (domain.Digest{}) || q.BodyHMAC == (domain.Digest{}) || q.ConfigVersion == "" ||
+	if !validIdentity(q) || !validID(q.ID) || !validID(r.AttemptID) || q.ConfigVersion == "" ||
 		r.Number < 1 || r.ReservedNanos < 0 || r.Candidate.Provider == "" || r.Candidate.Model == "" {
 		return domain.Lease{}, domain.InvalidRequest
 	}
@@ -78,7 +107,7 @@ func (l *Ledger) Reserve(ctx context.Context, r domain.Reservation) (domain.Leas
 			if _, err := lockTask(ctx, tx, q.Principal, q.Ref.Task); err != nil {
 				return err
 			}
-			row, err := lookup(ctx, tx, q)
+			row, err := lookup(ctx, tx, q, true)
 			if err != nil {
 				return err
 			}
@@ -99,7 +128,7 @@ func (l *Ledger) reserve(ctx context.Context, tx pgx.Tx, r domain.Reservation) (
 	if err != nil {
 		return zero, err
 	}
-	row, err := lookup(ctx, tx, q)
+	row, err := lookup(ctx, tx, q, true)
 	if err != nil {
 		return zero, err
 	}

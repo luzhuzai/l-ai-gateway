@@ -3,8 +3,11 @@
 package ledger_test
 
 import (
+	"context"
 	"errors"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 )
@@ -52,6 +55,39 @@ func TestRowLocks(t *testing.T) {
 		CancelRequested: true, Evidence: domain.Evidence{Execution: domain.NotExecuted, Cost: domain.NoCharge}}))
 	db.balances(t, 3, 0, 0)
 	db.assert(t, "SELECT current_parallel FROM tasks", 0)
+}
+
+// Block the last account and probe its parents from the blocking connection.
+// A savepoint keeps the task account locked across each expected NOWAIT error.
+func TestCancelAtLastAccount(t *testing.T) {
+	db, l, r := fixture(t, 12_000_000)
+	db.exec(t, "BEGIN; SELECT account_id FROM budget_accounts WHERE task_id IS NOT NULL FOR UPDATE")
+	ctx, cancel := context.WithCancel(db.ctx)
+	defer cancel()
+	result := make(chan error, 1)
+	go func() {
+		_, err := l.Reserve(ctx, r)
+		result <- err
+	}()
+	db.waitForBlock(t)
+	for _, parent := range []string{"project_id IS NULL", "project_id IS NOT NULL AND task_id IS NULL"} {
+		db.exec(t, "SAVEPOINT probe")
+		_, err := db.admin.Exec(db.ctx, "SELECT account_id FROM budget_accounts WHERE "+parent+" FOR UPDATE NOWAIT")
+		if e, ok := errors.AsType[*pgconn.PgError](err); !ok || e.Code != "55P03" {
+			t.Fatalf("expected parent lock (%s): %v", parent, err)
+		}
+		db.exec(t, "ROLLBACK TO probe; RELEASE probe")
+	}
+	cancel()
+	if err := <-result; !errors.Is(err, context.Canceled) {
+		t.Fatalf("reserve blocked on task account: %v", err)
+	}
+	db.exec(t, "COMMIT")
+	// Reacquiring the task lock waits for the cancelled backend to roll back.
+	db.exec(t, "SELECT task_id FROM tasks FOR UPDATE")
+	db.counts(t, 0, 0, 0, 0)
+	db.balances(t, 3, 0, 0)
+	db.assert(t, "SELECT steps_used,attempts_used,current_parallel FROM tasks", 0, 0, 0)
 }
 
 // Hold the winner inside the posting trigger until a second transaction is

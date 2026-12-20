@@ -117,10 +117,11 @@ func TestPendingAndOverrun(t *testing.T) {
 
 func TestSubsequentAttempt(t *testing.T) {
 	db, l, r := fixture(t, 12_000_000)
-	o := sent(t, db, l, r)
+	o, permit := sentWithPermit(t, db, l, r)
 	o.Evidence = domain.Evidence{Execution: domain.NotExecuted, Cost: domain.NoCharge}
 	o.Status, o.RequestStatus, o.Reason = domain.AttemptFailed, domain.Running, domain.UpstreamFailure
-	check(t, l.Finish(db.ctx, o))
+	expectError(t, l.Finish(db.ctx, o), domain.ErrInvalidTransition)
+	check(t, permit.Finish(db.ctx, o))
 	db.balances(t, 3, 0, 0)
 	r.AttemptID = domain.AttemptID(id(17))
 	r.Number = 2
@@ -141,8 +142,15 @@ func TestSubsequentAttempt(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(t, l.BeginSend(db.ctx, k))
-	check(t, l.Finish(db.ctx, domain.Outcome{Lease: k, Status: domain.AttemptSucceeded, RequestStatus: domain.RequestSucceeded,
-		Evidence: domain.Evidence{Cost: domain.VerifiedBill, Amount: new(domain.Nanos)}}))
+	zero := domain.Outcome{Lease: k, Status: domain.AttemptSucceeded, RequestStatus: domain.RequestSucceeded,
+		Evidence: domain.Evidence{Cost: domain.VerifiedBill, Amount: new(domain.Nanos)}}
+	expectError(t, l.Finish(db.ctx, zero), domain.ErrInvalidEvidence)
+	zero.ProviderRequestID, zero.Evidence = "up-zero", domain.Evidence{Execution: domain.Executed}
+	check(t, l.Finish(db.ctx, zero))
+	db.balances(t, 3, 9_000_000, 0)
+	check(t, l.ApplyBill(db.ctx, k, store.Bill{ProviderRef: r.Candidate.Provider, ProviderRequestID: "up-zero",
+		Line: "explicit-zero", Revision: 0, Amount: 0}))
+	db.balances(t, 3, 0, 0)
 	s, err := l.GetRequest(db.ctx, k.Principal, k.RequestID)
 	check(t, err)
 	if len(s.Attempts) != 2 || s.Attempts[0].ID != o.Lease.AttemptID || s.Attempts[1].ID != k.AttemptID ||

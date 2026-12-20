@@ -27,11 +27,14 @@ func (db *database) reconcile(t *testing.T) [4]int {
 }
 
 func TestReconcile(t *testing.T) {
-	for i, tc := range []struct{ name, damage string }{
-		{"balance", "UPDATE budget_accounts SET held_nanos=held_nanos+1 WHERE project_id IS NULL"},
-		{"missing layer", "UPDATE budget_accounts SET project_id='" + id(90) + "' WHERE project_id IS NOT NULL AND task_id IS NULL"},
-		{"task counters", "UPDATE tasks SET current_parallel=0"},
-		{"event owner", `UPDATE outbox SET request_id=(SELECT request_id FROM attempts WHERE billing_status='HELD') WHERE event_kind='SETTLED'`},
+	for _, tc := range []struct {
+		name, damage string
+		want         [4]int
+	}{
+		{"balance", "UPDATE budget_accounts SET held_nanos=held_nanos+1 WHERE project_id IS NULL", [4]int{1, 0, 0, 0}},
+		{"missing layer", "UPDATE budget_accounts SET project_id='" + id(90) + "' WHERE project_id IS NOT NULL AND task_id IS NULL", [4]int{1, 3, 0, 5}},
+		{"task counters", "UPDATE tasks SET current_parallel=0", [4]int{0, 0, 1, 0}},
+		{"event owner", `UPDATE outbox SET request_id=(SELECT request_id FROM attempts WHERE billing_status='HELD') WHERE event_kind='SETTLED'`, [4]int{0, 0, 0, 3}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			db, l, r := fixture(t, 50_000_000)
@@ -50,8 +53,8 @@ func TestReconcile(t *testing.T) {
 				t.Fatalf("healthy: %v", got)
 			}
 			db.exec(t, tc.damage)
-			if got := db.reconcile(t); got[i] == 0 {
-				t.Fatalf("query %d missed damage", i+1)
+			if got := db.reconcile(t); got != tc.want {
+				t.Fatalf("damaged: got %v, want %v", got, tc.want)
 			}
 		})
 	}
