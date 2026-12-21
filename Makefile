@@ -30,3 +30,8 @@ test-ledger:
 e2e-h2:
 	@test -n "$$TEST_DATABASE_URL" || { echo 'Set TEST_DATABASE_URL for an isolated PostgreSQL 16 gateway_ledger_test database' >&2; exit 1; }
 	go test -count=1 -timeout=2m -v -tags=h2_integration ./test/e2e/h2
+
+.PHONY: test-recovery
+test-recovery:
+	@test -n "$$TEST_DATABASE_URL" || { echo 'Set TEST_DATABASE_URL for an isolated PostgreSQL 16 gateway_ledger_test database' >&2; exit 1; }
+	go test -count=1 -timeout=2m -v -tags=recovery_integration ./internal/recovery ./test/integration/recovery
