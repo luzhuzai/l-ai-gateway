@@ -1,0 +1,27 @@
+{
+  "version": "routes-1",
+  "environment": "test-only",
+  "alias": "chat-standard",
+  "allowed_regions": ["lab"],
+  "allowed_capabilities": ["text", "stream", "tools", "structured_output"],
+  "cross_provider_opt_in": true,
+  "max_attempts_per_request": 2,
+  "limits": {
+    "input_bytes": 1048576, "stream_event_bytes": 262144, "working_buffer_bytes": 65536,
+    "queue_ms": 100, "connect_ms": 3000, "first_content_ms": 25000, "progress_ms": 20000,
+    "per_write_ms": 5000, "request_ms": 120000, "finalize_ms": 3000
+  },
+  "score": {
+    "weights": {"price": 0.4, "ttft": 0.3, "risk": 0.2, "load": 0.1},
+    "target_nanos": 16000000, "target_ttft_ms": 1000, "target_error_ratio": 0.05
+  },
+  "price_books": [
+    {"version":"regular","currency":"USD","input_nanos_per_million":2000000000,"output_nanos_per_million":8000000000,"valid_until":"2030-01-01T00:00:00Z"},
+    {"version":"cheap","currency":"USD","input_nanos_per_million":1000000,"output_nanos_per_million":1000000,"valid_until":"2030-01-01T00:00:00Z"}
+  ],
+  "deployments": [
+    {"ref":"a","enabled":true,"adapter":"openai","model":"fake-a","base_url":"https://first.invalid","credential_ref":"test/key-a","region":"lab","features":["text","stream","tools","structured_output"],"zero_retention":true,"price_version":"regular","context_tokens":8192,"max_output_tokens":1024},
+    {"ref":"b","enabled":true,"adapter":"anthropic","model":"fake-b","base_url":"https://second.invalid","credential_ref":"test/key-b","region":"lab","features":["text","stream"],"price_version":"cheap","context_tokens":8192,"max_output_tokens":1024}
+  ],
+  "http3": {"enabled":false,"advertise":false,"early_data":false}
+}
