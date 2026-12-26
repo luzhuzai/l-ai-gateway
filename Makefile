@@ -67,4 +67,18 @@ e2e: e2e-h2 e2e-pg e2e-udp
 # In verify, also check skips in the two repository-wide runs. These
 # include build-only packages such as cmd/worker with no test files.
 verify: strict = 1
-verify: require-pg check smoke test-ledger test-recovery e2e
+verify: require-pg check smoke test-ledger test-recovery e2e bench-window bench-audit
+
+.PHONY: bench-smoke bench-pg bench-window bench-audit
+bench-smoke:
+	@go run ./bench -seed=31 -n=8 -rps=30 -cancel=50
+
+bench-pg: require-pg
+	@go run ./bench -pg -probe -seed=31 -n=16 -rps=120 -slots=4 -pool=2 -tenants=4 -cancel=50
+
+bench-window: require-pg
+	$(call suite,-tags=bench_integration -run '^TestV46StreamCredit$$' ./bench)
+
+bench-audit: require-pg
+	$(call suite,-tags=bench_integration -run '^TestBenchAudit$$' ./bench)
+	@python3 bench/test_check.py

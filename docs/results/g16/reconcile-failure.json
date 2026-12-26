@@ -1,0 +1,73 @@
+{
+  "Profiled": false,
+  "RemoteLoad": false,
+  "RemoteProvider": false,
+  "Format": "G16-v3",
+  "Scope": "app_pg_smoke",
+  "Capacity": "not_evaluated",
+  "TimeUnit": "ns",
+  "Revision": "d6bf48d4f796905c2dd7aa596dc8a3f90cbcd204",
+  "Gateway": {"OS":"darwin","Arch":"arm64","CPU":"Apple M2","Go":"go1.27.3","CPUs":8,"Procs":8,"PID":18957},
+  "Provider": {"OS":"darwin","Arch":"arm64","CPU":"Apple M2","Go":"go1.27.3","CPUs":8,"Procs":8,"PID":18960},
+  "Modules": {"github.com/jackc/pgx/v5":"v5.12.0","github.com/luzhuzai/LQUIC":"v0.2.0","github.com/quic-go/quic-go":"v0.66.0"},
+  "Plan": {"Scenario":{"Seed":31,"Events":4,"First":25000000,"Gap":40000000,"Framing":"split"},"Requests":1,"Warmup":0,"Rate":5,"Workers":64,"CancelPercent":0,"Cold":false},
+  "Path": "h2",
+  "Rounds": 3,
+  "Tenants": 1,
+  "Slots": 128,
+  "Pool": 16,
+  "ContentionProbe": false,
+  "PGVersion": "16.16",
+  "Stages": [
+    {
+      "MatchedAttempts": 1,
+      "ClientCancellations": 0,
+      "CancellationMisses": 0,
+      "CancelledSettled": 0,
+      "CancelledPending": 0,
+      "CancelledChargedNanos": 0,
+      "Round": 1,
+      "Tenants": 1,
+      "Path": "h2",
+      "Driver": {"OS":"darwin","Arch":"arm64","CPU":"Apple M2","Go":"go1.27.3","CPUs":8,"Procs":8,"PID":18965},
+      "PeakRunning": 1,
+      "Steady": {"Planned":1,"Launched":1,"Sent":1,"Missed":0,"Accepted":1,"Late":0,"Unconfirmed":0,"ArrivalsInWindow":1,"Completed":1,"Rejected":0,"Timeout":0,"Failed":0,"Cancelled":0,"NoContent":0,"Fallback":0,"CancelPlanned":0,"OutstandingAtEnd":0,"LoadValid":true,"TTFT":{"Count":1,"P50":33429084,"P95":33429084,"Max":33429084},"ScheduledTTFT":{"Count":1,"P50":33554959,"P95":33554959,"Max":33554959},"MaxGap":{"Count":1,"P50":42102792,"P95":42102792,"Max":42102792},"LaunchLag":{"Count":1,"P50":125875,"P95":125875,"Max":125875}},
+      "Gateway": {"Arrivals":1,"Queued":0,"Abandoned":0,"BadProtocol":0,"Active":0,"Peak":1,"Wait":0,"ALPN":"h2"},
+      "Upstream": {"Physical":1,"Complete":1,"Cancelled":0,"Other":0,"Flushed":4,"Outcomes":{"1":"complete"}},
+      "Waits": {"PoolAcquires":6,"PoolEmptyAcquires":1,"PoolCancelled":0,"PoolAcquireTime":976291,"PoolEmptyWait":975208,"PGSamples":33,"BlockedSamples":0,"PeakBlocked":0,"OldestObservedWait":0,"ProbeReleased":false},
+      "Signals": {"admission_and_parse":{"Count":1,"Sum":120666},"gw_first_write_seconds":{"Count":1,"Sum":31937208},"gw_flush_seconds":{"Count":7,"Sum":148999},"gw_provider_first_content_seconds":{"Count":1,"Sum":25602541},"reserve_transaction":{"Count":1,"Sum":3138250}},
+      "LedgerCumulative": {"ReconcileDifferences":[0,0,0,0],"ReconciliationChecked":true,"Requests":1,"Attempts":1,"Settled":1,"Pending":0,"Held":0,"Outbox":2,"Postings":4,"Reserved":34000,"PendingNanos":0,"ChargedNanos":34000},
+      "Before": {"HeapBytes":678208,"AllocatedBytes":678208,"GCs":0,"RSSKiB":15824,"Goroutines":9},
+      "After": {"HeapBytes":1251976,"AllocatedBytes":2010048,"GCs":1,"RSSKiB":19728,"Goroutines":9},
+      "Rows": [
+        {"PhysicalNumber":1,"UpstreamOutcome":"complete","Attempt":{"Status":"SUCCEEDED","BillingStatus":"SETTLED","ReservedNanos":34000,"ChargedNanos":34000},"ClientCancelled":false,"Planned":0,"Started":125875,"TransportWritten":1307375,"GatewayArrival":1398583,"Tenant":0,"CancelPlanned":false,"Outcome":"completed","Status":200,"Protocol":"h2","HeadersAfter":33378042,"TTFT":33429084,"ScheduledTTFT":33554959,"MaxGap":42102792,"Elapsed":159925167,"Events":4}
+      ]
+    },
+    {
+      "AuditFailed": true,
+      "MatchedAttempts": 1,
+      "ClientCancellations": 0,
+      "CancellationMisses": 0,
+      "CancelledSettled": 0,
+      "CancelledPending": 0,
+      "CancelledChargedNanos": 0,
+      "Round": 2,
+      "Tenants": 1,
+      "Path": "h2",
+      "Driver": {"OS":"darwin","Arch":"arm64","CPU":"Apple M2","Go":"go1.27.3","CPUs":8,"Procs":8,"PID":18971},
+      "PeakRunning": 1,
+      "Steady": {"Planned":1,"Launched":1,"Sent":1,"Missed":0,"Accepted":1,"Late":0,"Unconfirmed":0,"ArrivalsInWindow":1,"Completed":1,"Rejected":0,"Timeout":0,"Failed":0,"Cancelled":0,"NoContent":0,"Fallback":0,"CancelPlanned":0,"OutstandingAtEnd":0,"LoadValid":true,"TTFT":{"Count":1,"P50":31578208,"P95":31578208,"Max":31578208},"ScheduledTTFT":{"Count":1,"P50":31743000,"P95":31743000,"Max":31743000},"MaxGap":{"Count":1,"P50":42077084,"P95":42077084,"Max":42077084},"LaunchLag":{"Count":1,"P50":164792,"P95":164792,"Max":164792}},
+      "Gateway": {"Arrivals":1,"Queued":0,"Abandoned":0,"BadProtocol":0,"Active":0,"Peak":1,"Wait":0,"ALPN":"h2"},
+      "Upstream": {"Physical":1,"Complete":1,"Cancelled":0,"Other":0,"Flushed":4,"Outcomes":{"2":"complete"}},
+      "Waits": {"PoolAcquires":6,"PoolEmptyAcquires":0,"PoolCancelled":0,"PoolAcquireTime":1958,"PoolEmptyWait":0,"PGSamples":34,"BlockedSamples":0,"PeakBlocked":0,"OldestObservedWait":0,"ProbeReleased":false},
+      "Signals": {"admission_and_parse":{"Count":1,"Sum":76625},"gw_first_write_seconds":{"Count":1,"Sum":29833583},"gw_flush_seconds":{"Count":7,"Sum":208376},"gw_provider_first_content_seconds":{"Count":1,"Sum":27492083},"reserve_transaction":{"Count":1,"Sum":1114666}},
+      "LedgerCumulative": {"ReconcileDifferences":[1,0,0,0],"ReconciliationChecked":true,"Requests":2,"Attempts":2,"Settled":2,"Pending":0,"Held":0,"Outbox":4,"Postings":8,"Reserved":68000,"PendingNanos":0,"ChargedNanos":68000},
+      "Before": {"HeapBytes":1382040,"AllocatedBytes":2140112,"GCs":1,"RSSKiB":19936,"Goroutines":9},
+      "After": {"HeapBytes":1575368,"AllocatedBytes":2333440,"GCs":1,"RSSKiB":20192,"Goroutines":11},
+      "Issues": ["reconciliation_mismatch"],
+      "Rows": [
+        {"PhysicalNumber":2,"UpstreamOutcome":"complete","Attempt":{"Status":"SUCCEEDED","BillingStatus":"SETTLED","ReservedNanos":34000,"ChargedNanos":34000},"ClientCancelled":false,"Planned":0,"Started":164792,"TransportWritten":1593500,"GatewayArrival":1708709,"Tenant":0,"CancelPlanned":false,"Outcome":"completed","Status":200,"Protocol":"h2","HeadersAfter":31523041,"TTFT":31578208,"ScheduledTTFT":31743000,"MaxGap":42077084,"Elapsed":159221875,"Events":4}
+      ]
+    }
+  ]
+}

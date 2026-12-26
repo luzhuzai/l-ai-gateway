@@ -1,0 +1,50 @@
+cpu.pprof
+Type: cpu
+Duration: 8.03s, Total samples = 990ms (12.33%)
+Showing nodes accounting for 990ms, 100% of 990ms total
+      flat  flat%   sum%        cum   cum%
+     300ms 30.30% 30.30%      300ms 30.30%  syscall.rawsyscalln
+     270ms 27.27% 57.58%      270ms 27.27%  runtime.kevent
+     110ms 11.11% 68.69%      110ms 11.11%  runtime.pthread_cond_signal
+
+allocs.pprof
+Type: alloc_space
+Showing nodes accounting for 49231.03kB, 100% of 49231.03kB total
+      flat  flat%   sum%        cum   cum%
+ 3072.84kB  6.24%  6.24%  3072.84kB  6.24%  github.com/jackc/pgx/v5.(*Conn).getRows
+ 3072.45kB  6.24% 12.48%  3584.51kB  7.28%  context.(*cancelCtx).propagateCancel
+ 2560.31kB  5.20% 17.68%  2560.31kB  5.20%  fmt.errorf
+
+heap.pprof
+Type: inuse_space
+Showing nodes accounting for 6137.34kB, 100% of 6137.34kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 19.30% 19.30%  1184.27kB 19.30%  runtime/pprof.StartCPUProfile
+ 1025.05kB 16.70% 36.00%  1025.05kB 16.70%  runtime.mallocgc
+  809.97kB 13.20% 49.20%   809.97kB 13.20%  github.com/luzhuzai/LQUIC/internal/udpio.newReceiveVector (inline)
+
+mutex.pprof
+Type: delay
+Showing nodes accounting for 11.58ms, 100% of 11.58ms total
+Dropped 82 nodes (cum <= 0.06ms)
+      flat  flat%   sum%        cum   cum%
+    6.39ms 55.15% 55.15%     6.39ms 55.15%  runtime.unlock (partial-inline)
+    5.19ms 44.85%   100%     5.19ms 44.85%  sync.(*Mutex).Unlock
+         0     0%   100%     0.09ms  0.76%  github.com/luzhuzai/LQUIC/http3.(*Server).runHandler
+
+block.pprof
+Type: delay
+Showing nodes accounting for 213.26s, 100% of 213.31s total
+Dropped 157 nodes (cum <= 1.07s)
+      flat  flat%   sum%        cum   cum%
+   201.38s 94.40% 94.40%    201.38s 94.40%  runtime.selectgo
+    11.89s  5.57%   100%     11.89s  5.57%  runtime.chanrecv1
+         0     0%   100%     11.70s  5.48%  bufio.(*Reader).ReadByte
+
+goroutine.pprof
+Type: goroutine
+Showing nodes accounting for 19, 100% of 19 total
+      flat  flat%   sum%        cum   cum%
+        17 89.47% 89.47%         17 89.47%  runtime.gopark
+         1  5.26% 94.74%          1  5.26%  runtime.goroutineProfileWithLabels
+         1  5.26%   100%          1  5.26%  runtime.sigNoteSleep
