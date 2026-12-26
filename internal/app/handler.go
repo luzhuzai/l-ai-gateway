@@ -5,19 +5,22 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/luzhuzai/l-ai-gateway/internal/access/common"
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 	"github.com/luzhuzai/l-ai-gateway/internal/engine"
+	"github.com/luzhuzai/l-ai-gateway/internal/observe"
 	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 	"github.com/luzhuzai/l-ai-gateway/internal/stream"
 )
 
 type Dependencies struct {
 	engine.Engine
+	monitor *observe.Monitor
+	version func() string
+	reload  func([]byte) error
 	Access  common.Config
 	Budget  *stream.Budget
 	NewSink func(context.Context, http.ResponseWriter, stream.Config) (*stream.Sink, error)
@@ -30,7 +33,14 @@ func handler(deps Dependencies) (http.Handler, error) {
 	if err := registerTasks(mux, deps); err != nil {
 		return nil, err
 	}
-	return common.NewHandler(deps.Access, mux)
+	commonHandler, err := common.NewHandler(deps.Access, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		observe.From(w).Admitted()
+		mux.ServeHTTP(w, r)
+	}))
+	if err != nil {
+		return nil, err
+	}
+	return deps.monitor.Wrap(guardUpload(commonHandler), deps.version), nil
 }
 
 func (d Dependencies) chat(w http.ResponseWriter, r *http.Request) {
@@ -39,22 +49,34 @@ func (d Dependencies) chat(w http.ResponseWriter, r *http.Request) {
 		reject(w, domain.InvalidRequest)
 		return
 	}
+	q := observe.From(w)
 	var sink *stream.Sink
+	var finished func()
 	defer func() {
 		if sink != nil {
 			sink.Close()
 		}
+		if finished != nil {
+			finished()
+		}
 	}()
-	err := d.Run(r.Context(), in, func(ctx context.Context, abort context.CancelFunc) (ports.Sink, error) {
+	err := d.run(r.Context(), in, q, func(ctx context.Context, abort context.CancelFunc) (ports.Sink, error) {
 		var err error
 		sink, err = d.NewSink(ctx, w, stream.Config{RequestID: in.Request.ID, Model: in.Model, Stream: in.Required.Stream,
 			Clock: d.Clock, Cancel: abort, Budget: d.Budget})
 		if err != nil {
 			return nil, domain.Unavailable
 		}
+		if in.Required.Stream {
+			finished = q.Stream()
+		}
 		return sink, nil
 	})
-	if err != nil && (sink == nil || !sink.Committed()) {
+	if err != nil && sink != nil && sink.Committed() {
+		q.Failed(err)
+		return
+	}
+	if err != nil {
 		// A slow duplicate lookup can outlive the grant that authorized it.
 		if errors.Is(err, domain.RequestExists) && !common.Authorized(r.Context()) {
 			err = domain.Unauthorized
@@ -64,7 +86,9 @@ func (d Dependencies) chat(w http.ResponseWriter, r *http.Request) {
 }
 
 func (d Dependencies) lookup(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
 	s, err := common.LookupRequest(r.Context(), d.Ledger)
+	observe.From(w).Lookup(start)
 	if err != nil {
 		reject(w, err)
 		return
@@ -120,8 +144,7 @@ func reject(w http.ResponseWriter, err error) {
 	if errors.As(err, &conflict) && conflict.Reason == domain.RequestExists {
 		id = string(conflict.RequestID)
 	}
-	// Log only the gateway correlation ID and a closed set of error codes.
-	slog.Info("gateway rejected request", "request_id", w.Header().Get("X-Request-Id"), "code", reason)
+	observe.From(w).Failed(reason)
 	write(w, status, map[string]any{"error": map[string]any{"type": kind, "code": reason, "message": http.StatusText(status), "request_id": id}})
 }
 

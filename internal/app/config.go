@@ -17,6 +17,7 @@ import (
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 	"github.com/luzhuzai/l-ai-gateway/internal/engine"
 	"github.com/luzhuzai/l-ai-gateway/internal/identity"
+	"github.com/luzhuzai/l-ai-gateway/internal/observe"
 	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 	"github.com/luzhuzai/l-ai-gateway/internal/provider/openai"
 	"github.com/luzhuzai/l-ai-gateway/internal/store"
@@ -32,6 +33,7 @@ type Config struct {
 	UpstreamAddr, UpstreamKey    string
 	FixtureEvents                int64
 	Messages                     *MessagesConfig
+	Observability                observe.Config
 }
 
 type Grant struct {
@@ -135,21 +137,30 @@ func (c Config) dependencies(pool *pgxpool.Pool) (Dependencies, func(), error) {
 	e := engine.Engine{Clock: clock, NewID: identity.NewID, Authorized: common.Authorized, Ledger: ledger{store.New(pool, identity.NewID)},
 		Router: staticRoute{events: c.FixtureEvents}, Snapshot: domain.NewSnapshot(policy, []domain.Candidate{candidate}), Adapter: adapter, InputMax: 1}
 	d := Dependencies{Engine: e, Access: access, Budget: stream.NewBudget(64 << 20), NewSink: stream.New}
+	d.version = func() string { return policy.Version }
+	d.monitor, err = observe.New(c.Observability, d.Budget.Used)
+	if err != nil {
+		adapter.CloseIdleConnections()
+		return Dependencies{}, nil, err
+	}
+	closeA := func() { d.monitor.Close(); adapter.CloseIdleConnections() }
 	if c.Messages == nil {
-		return d, adapter.CloseIdleConnections, nil
+		return d, closeA, nil
 	}
 	// An IPv4-mapped address can target the same listener as a plain IPv4
 	// literal. Never send two deployments' credentials to that listener.
 	other, err := netip.ParseAddrPort(c.Messages.Addr)
 	if pool == nil || err != nil || other.Port() == addr.Port() && other.Addr().Unmap() == addr.Addr().Unmap() {
+		closeA()
 		return Dependencies{}, nil, domain.InvalidRequest
 	}
 	closeB, err := c.Messages.attach(&d, c.FixtureEvents)
 	if err != nil {
+		closeA()
 		return Dependencies{}, nil, err
 	}
 	stop := watchGaps(pool, e.Ledger, c.Messages.Tenant, c.Messages.Project)
-	return d, func() { stop(); closeB(); adapter.CloseIdleConnections() }, nil
+	return d, func() { stop(); closeB(); closeA() }, nil
 }
 
 // Verify the runtime privileges and posting/guard triggers without a paid

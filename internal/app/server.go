@@ -13,16 +13,19 @@ import (
 
 	"github.com/luzhuzai/l-ai-gateway/internal/access/tcp"
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
+	"github.com/luzhuzai/l-ai-gateway/internal/observe"
 	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 )
 
 // Server owns its entrances and keeps storage open until all request
 // owners (including detached, time-bounded finalizers) have returned.
 type Server struct {
-	entrances []ports.Entrance
-	close     func()
-	ready     func(context.Context) bool
-	business  http.Handler
+	entrances               []ports.Entrance
+	close                   func()
+	ready                   func(context.Context) bool
+	business                http.Handler
+	reload                  func([]byte) error
+	diagnosticsAddr, h3Addr string
 
 	mu      sync.Mutex
 	running bool
@@ -51,6 +54,8 @@ func New(ctx context.Context, ln net.Listener, c Config) (*Server, error) {
 	}
 	cfg.ConnConfig.ConnectTimeout = 3 * time.Second
 	cfg.MaxConns = 16
+	timer := new(observe.PoolTimer)
+	cfg.ConnConfig.Tracer = timer
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, domain.Unavailable
@@ -61,6 +66,9 @@ func New(ctx context.Context, ln net.Listener, c Config) (*Server, error) {
 		return nil, err
 	}
 	s.close = func() { release(); pool.Close() }
+	timer.Monitor.Store(deps.monitor)
+	s.reload = deps.reload
+	s.diagnosticsAddr = deps.monitor.Addr()
 	s.business, err = handler(deps)
 	if err != nil {
 		return nil, err
@@ -100,10 +108,23 @@ func New(ctx context.Context, ln net.Listener, c Config) (*Server, error) {
 	}
 	if h3 != nil {
 		s.entrances = append(s.entrances, h3)
+		s.h3Addr = h3.Addr().String()
 	}
 	success = true
 	return s, nil
 }
+
+// ReloadPolicy is a trusted in-process operation. Transport, credentials
+// and admission limits remain startup settings. No data-plane admin routes.
+func (s *Server) ReloadPolicy(data []byte) error {
+	if s.reload == nil {
+		return domain.InvalidRequest
+	}
+	return s.reload(data)
+}
+
+func (s *Server) DiagnosticsAddr() string { return s.diagnosticsAddr }
+func (s *Server) H3Addr() string          { return s.h3Addr }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()

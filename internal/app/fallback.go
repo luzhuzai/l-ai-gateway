@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net"
 	"net/netip"
+	"sync"
 	"time"
 
 	"github.com/luzhuzai/l-ai-gateway/internal/config"
@@ -30,6 +31,14 @@ type MessagesConfig struct {
 	ZeroRetention bool
 }
 
+func compatible(snap config.Snapshot) bool {
+	first, okA := snap.Lookup("lab-a")
+	second, okB := snap.Lookup("lab-b")
+	return okA && okB && len(snap.Deployments()) == 2 && snap.Domain().Policy().Alias == alias &&
+		first.Adapter == "openai" && first.CredentialRef == "test/key-a" && first.Candidate.Model == candidate.Model &&
+		second.Adapter == "anthropic" && second.CredentialRef == "test/key-b" && second.Candidate.Model == "fake-text-b"
+}
+
 func (m MessagesConfig) attach(d *Dependencies, events int64) (func(), error) {
 	addr, err := netip.ParseAddrPort(m.Addr)
 	if err != nil || !addr.Addr().IsLoopback() || addr.Addr().Zone() != "" || addr.Port() == 0 || !m.ValidUntil.After(d.Clock.Now()) {
@@ -43,13 +52,10 @@ func (m MessagesConfig) attach(d *Dependencies, events int64) (func(), error) {
 		return nil, err
 	}
 	snap := store.Current()
-	first, okA := snap.Lookup("lab-a")
-	second, okB := snap.Lookup("lab-b")
-	if !okA || !okB || len(snap.Deployments()) != 2 || snap.Domain().Policy().Alias != alias ||
-		first.Adapter != "openai" || first.CredentialRef != "test/key-a" || first.Candidate.Model != candidate.Model ||
-		second.Adapter != "anthropic" || second.CredentialRef != "test/key-b" || second.Candidate.Model != "fake-text-b" {
+	if !compatible(snap) {
 		return nil, domain.InvalidRequest
 	}
+	second, _ := snap.Lookup("lab-b")
 	b, err := anthropic.New(anthropic.Config{Endpoint: "http://" + addr.String() + "/v1/messages", APIKey: m.APIKey, Provider: second.Candidate.Provider,
 		Deployment: second.Candidate.Deployment, Alias: alias, Model: second.Candidate.Model})
 	if err != nil {
@@ -84,18 +90,35 @@ func (m MessagesConfig) attach(d *Dependencies, events int64) (func(), error) {
 	limits := snap.Limits()
 	d.Access.Limits.RequestTimeout = min(d.Access.Limits.RequestTimeout, time.Duration(limits.RequestMS)*time.Millisecond)
 	d.Access.Limits.QueueTimeout = min(d.Access.Limits.QueueTimeout, time.Duration(limits.QueueMS)*time.Millisecond)
+	// Pin the deployment metadata alongside the planner. Do not hold
+	// the publication lock over planning, dispatch, DB or network I/O.
+	var publication sync.RWMutex
+	clock := d.Clock
+	d.version = func() string { return store.Current().Domain().Policy().Version }
+	d.reload = func(data []byte) error {
+		next, err := config.Parse(data, "test-only", clock.Now())
+		if err != nil || !compatible(next) || next.Limits() != limits || next.HTTP3() != snap.HTTP3() {
+			return domain.InvalidRequest
+		}
+		publication.Lock()
+		defer publication.Unlock()
+		return store.Publish(data)
+	}
 	d.Decide = func(ctx context.Context, in domain.Intent) (engine.Plan, error) {
-		planner := router.Pin()
+		publication.RLock()
+		planner, pinned := router.Pin(), store.Current()
+		publication.RUnlock()
+		second, _ := pinned.Lookup("lab-b")
 		// Both deployed adapters accept text only. The Messages validation also
 		// rules out role merging, assistant prefill and non-leading system text.
 		portable := b.Validate(in, second.Candidate) == nil
 		decision, err := planner.Decide(ctx, in, routing.Requirements{Portable: portable, FixedModel: m.FixedModel, ZeroRetention: m.ZeroRetention})
-		if err != nil {
-			return engine.Plan{}, err
-		}
 		plan := engine.Plan{Policy: planner.Snapshot().Policy()}
+		if err != nil {
+			return plan, err
+		}
 		for i, v := range decision.Choices() {
-			dep, ok := snap.Lookup(v.Candidate.Deployment)
+			dep, ok := pinned.Lookup(v.Candidate.Deployment)
 			if !ok || dep.Candidate != v.Candidate {
 				return engine.Plan{}, domain.Unavailable
 			}

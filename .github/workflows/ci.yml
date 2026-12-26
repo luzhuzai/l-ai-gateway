@@ -2,8 +2,10 @@ name: Go
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  GOWORK: "off"
 jobs:
-  check:
+  fast:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -14,9 +16,19 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: make check
-      - run: make smoke
-  ledger:
+      - run: python3 tools/plan.py check
+      - run: go mod verify
+      - run: make fast smoke
+  integration:
+    name: ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: pg
+            targets: smoke-pg test-ledger test-recovery e2e-h2 e2e-pg
+          - suite: udp
+            targets: e2e-udp
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -37,6 +49,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: make test-ledger
+          cache: false
+      - run: make ${{ matrix.targets }}
         env:
           TEST_DATABASE_URL: postgres://postgres@127.0.0.1:${{ job.services.pg.ports[5432] }}/gateway_ledger_test?sslmode=disable

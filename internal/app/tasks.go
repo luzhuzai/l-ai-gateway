@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 	"github.com/luzhuzai/l-ai-gateway/internal/engine"
 	"github.com/luzhuzai/l-ai-gateway/internal/identity"
+	"github.com/luzhuzai/l-ai-gateway/internal/observe"
 	taskstore "github.com/luzhuzai/l-ai-gateway/internal/store/task"
 	"github.com/luzhuzai/l-ai-gateway/internal/task"
 )
@@ -94,8 +96,14 @@ func registerTasks(mux *http.ServeMux, deps Dependencies) error {
 			reject(w, domain.Unauthorized)
 			return
 		}
-		q.ConfigVersion = deps.Snapshot.Policy().Version
+		span := observe.From(w)
+		q.ConfigVersion = span.Version()
+		start := time.Now()
 		st, err := l.store.Apply(ctx, q, task.Spec(in), l.policies[q.Principal])
+		span.TaskTransaction(start)
+		if err == nil {
+			span.Task(domain.TaskRef{Task: st.ID})
+		}
 		if err == nil && st.Status != domain.Active {
 			l.watch.Stop(st.ID)
 		}
@@ -103,6 +111,7 @@ func registerTasks(mux *http.ServeMux, deps Dependencies) error {
 			reject(w, domain.Unauthorized)
 			return
 		}
+		span.Failed(err)
 		if conflict, ok := errors.AsType[*domain.Conflict](err); ok && conflict.Reason == domain.TaskExists {
 			write(w, http.StatusConflict, map[string]any{"error": map[string]any{
 				"type": "conflict", "code": conflict.Reason, "message": "Task already exists",
@@ -132,9 +141,19 @@ func registerTasks(mux *http.ServeMux, deps Dependencies) error {
 // The child context reaches the sink, the provider and outcome classification.
 // The engine retains its independent settlement context.
 func (d Dependencies) Run(parent context.Context, in domain.Intent, open engine.OpenSink) error {
+	return d.run(parent, in, nil, open)
+}
+
+func (d Dependencies) run(parent context.Context, in domain.Intent, span *observe.Request, open engine.OpenSink) error {
+	run := func(ctx context.Context) error {
+		if span != nil {
+			d.Engine = span.Engine(d.Engine)
+		}
+		return d.Engine.Run(ctx, in, open)
+	}
 	id := in.Request.Ref.Task
 	if id == "" {
-		return d.Engine.Run(parent, in, open)
+		return run(parent)
 	}
 	l, ok := d.Ledger.(*taskLedger)
 	if !ok {
@@ -142,10 +161,15 @@ func (d Dependencies) Run(parent context.Context, in domain.Intent, open engine.
 	}
 	ctx, cancel := context.WithCancelCause(parent)
 	defer cancel(nil)
-	tracked := &taskCall{taskLedger: l, id: id, cancel: func() { cancel(domain.TaskClosed) }}
+	tracked := &taskCall{taskLedger: l, id: id, cancel: func() {
+		if span != nil {
+			span.Cancel()
+		}
+		cancel(domain.TaskClosed)
+	}}
 	defer tracked.release()
 	d.Ledger = tracked
-	err := d.Engine.Run(ctx, in, open)
+	err := run(ctx)
 	if err != nil && errors.Is(context.Cause(ctx), domain.TaskClosed) {
 		return domain.TaskClosed
 	}

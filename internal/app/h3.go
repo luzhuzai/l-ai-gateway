@@ -10,13 +10,12 @@ import (
 
 	"github.com/luzhuzai/l-ai-gateway/internal/access/h3"
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
-	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 )
 
 // An empty listen address disables UDP. The G08 hook receives neither the
 // TCP certificate nor its file paths. Use the same private files and the
 // same authority checks without changing the strict M1 configuration file.
-func newH3(handler http.Handler, deps Dependencies) (ports.Entrance, error) {
+func newH3(handler http.Handler, deps Dependencies) (*h3.Server, error) {
 	addr := os.Getenv("GATEWAY_H3_LISTEN")
 	if addr == "" {
 		return nil, nil
@@ -35,7 +34,7 @@ func newH3(handler http.Handler, deps Dependencies) (ports.Entrance, error) {
 	if err != nil || now.Before(cert.Leaf.NotBefore) || !now.Before(cert.Leaf.NotAfter) {
 		return nil, errors.New("h3: invalid certificate for gateway authority")
 	}
-	return h3.New(addr, &tls.Config{Certificates: []tls.Certificate{cert}}, guardUpload(handler), maxActive)
+	return h3.New(addr, &tls.Config{Certificates: []tls.Certificate{cert}}, handler, maxActive)
 }
 
 // LQUIC aborts the read direction at the upload deadline. AfterAbort
@@ -44,7 +43,7 @@ func newH3(handler http.Handler, deps Dependencies) (ports.Entrance, error) {
 // 200. Only the handler goroutine reads the body and commits the response.
 func guardUpload(shared http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
+		if r.ProtoMajor != 3 || r.Method != http.MethodPost {
 			shared.ServeHTTP(w, r)
 			return
 		}
