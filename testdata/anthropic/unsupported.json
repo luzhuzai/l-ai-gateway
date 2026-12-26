@@ -1,0 +1,1 @@
+{"type":"message","role":"assistant","content":[{"type":"thinking","text":"synthetic_private"}],"stop_reason":"end_turn","usage":{"input_tokens":3,"output_tokens":1}}

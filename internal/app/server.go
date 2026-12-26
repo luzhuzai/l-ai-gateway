@@ -68,23 +68,20 @@ func New(ctx context.Context, ln net.Listener, c Config) (*Server, error) {
 
 	s.ready = func(parent context.Context) bool {
 		now := deps.Clock.Now()
-		if now.Before(cert.Leaf.NotBefore) || !now.Before(cert.Leaf.NotAfter) || !now.Before(candidate.Price.ValidUntil) {
+		if now.Before(cert.Leaf.NotBefore) || !now.Before(cert.Leaf.NotAfter) {
 			return false
 		}
 		for _, key := range c.Keys {
+			if c.Messages != nil && (key.Principal.Tenant != c.Messages.Tenant || key.Principal.Project != c.Messages.Project) {
+				continue
+			}
 			if deps.Access.Keys.Active(key.Prefix, now) && key.ReadRequests {
 				probe, stop := context.WithTimeout(parent, time.Second)
 				defer stop()
 				if checkLedger(probe, pool) != nil {
 					return false
 				}
-				// G03 has no probe endpoint. Check its listener without a Chat POST.
-				conn, err := (&net.Dialer{}).DialContext(probe, "tcp", c.UpstreamAddr)
-				if err != nil {
-					return false
-				}
-				conn.Close()
-				return true
+				return c.readyUpstream(probe, deps, key.Principal)
 			}
 		}
 		return false

@@ -1,4 +1,4 @@
-// Package engine owns one synchronous attempt per authenticated chat.
+// Package engine owns serial attempts for each authenticated chat.
 package engine
 
 import (
@@ -10,6 +10,8 @@ import (
 	"github.com/luzhuzai/l-ai-gateway/internal/domain"
 	"github.com/luzhuzai/l-ai-gateway/internal/ports"
 	"github.com/luzhuzai/l-ai-gateway/internal/pricing"
+	"github.com/luzhuzai/l-ai-gateway/internal/provider/anthropic"
+	"github.com/luzhuzai/l-ai-gateway/internal/provider/httpclient"
 	"github.com/luzhuzai/l-ai-gateway/internal/provider/openai"
 )
 
@@ -34,6 +36,8 @@ type Engine struct {
 	Router     ports.Router
 	Snapshot   *domain.Snapshot
 	InputMax   int64
+	// Decide pins an M2 policy once. The legacy Router remains single-attempt.
+	Decide func(context.Context, domain.Intent) (Plan, error)
 }
 
 // The sink follows the shorter task deadline but can cancel just the
@@ -43,6 +47,7 @@ type OpenSink func(context.Context, context.CancelFunc) (ports.Sink, error)
 func (e *Engine) Run(parent context.Context, in domain.Intent, openSink OpenSink) error {
 	ctx, stop := context.WithDeadline(parent, in.Request.Deadline)
 	defer stop()
+	in.Request.Deadline, _ = ctx.Deadline()
 	id, err := e.Ledger.LookupRequest(ctx, in.Request)
 	if err == nil {
 		return &domain.Conflict{Reason: domain.RequestExists, RequestID: id}
@@ -50,51 +55,44 @@ func (e *Engine) Run(parent context.Context, in domain.Intent, openSink OpenSink
 	if !errors.Is(err, domain.NotFound) {
 		return err
 	}
-	plan, err := e.Router.Plan(ctx, in, e.Snapshot)
+	plan, err := e.plan(ctx, in)
 	if err != nil {
 		return err
 	}
-	if len(plan) != 1 {
-		return domain.Unavailable
-	}
-	candidate := plan[0]
-	if err = e.Adapter.Validate(in, candidate); err != nil {
-		return err
-	}
-	hold, err := pricing.UpperBound(candidate, e.InputMax, in.MaxCompletionTokens, e.Clock.Now())
-	if err != nil {
-		return err
-	}
-	attemptID, err := e.NewID()
-	if err != nil {
-		return domain.Unavailable
-	}
-	in.Request.ConfigVersion = e.Snapshot.Policy().Version
-	k, err := e.Ledger.Reserve(ctx, domain.Reservation{Request: in.Request, AttemptID: domain.AttemptID(attemptID),
-		Number: 1, Candidate: candidate, ReservedNanos: hold})
+	in.Request.ConfigVersion = plan.Policy.Version
+	first := plan.Routes[0]
+	k, err := e.reserve(ctx, in, first, 1)
 	if err != nil {
 		return err
 	}
 
-	// Reserve applies the locked task deadline, possibly earlier than ingress.
+	// Both attempts and the sole sink inherit the locked task deadline.
 	ctx, cancel := context.WithDeadline(ctx, k.Deadline)
 	defer cancel()
 	in.Request.Deadline = k.Deadline
 	upstream, abort := context.WithCancel(ctx)
 	defer abort()
 	sink, err := openSink(ctx, abort)
-	a := attempt{
-		engine: e, at: domain.Attempt{Lease: k, Candidate: candidate},
-		sink: sink, finish: e.Ledger.Finish,
-		out: domain.Outcome{Lease: k, Evidence: domain.Evidence{Execution: domain.NotExecuted, Cost: domain.NoCharge}},
-	}
+	a := e.attempt(k, first, sink)
 	if err == nil {
 		err = a.send(upstream, in)
+	}
+	if err != nil && a.retryable && len(plan.Routes) > 1 {
+		return a.fallback(upstream, in, plan, err)
 	}
 	return a.end(ctx, err)
 }
 
+func (e *Engine) attempt(k domain.Lease, r Route, sink ports.Sink) *attempt {
+	return &attempt{engine: e, route: r, at: domain.Attempt{Lease: k, Candidate: r.Candidate}, sink: sink, finish: e.Ledger.Finish,
+		out: domain.Outcome{Lease: k, Evidence: domain.Evidence{Execution: domain.NotExecuted, Cost: domain.NoCharge}}}
+}
+
 type attempt struct {
+	route                           Route
+	retryable                       bool
+	started                         time.Time
+	ttft                            time.Duration
 	engine                          *Engine
 	at                              domain.Attempt
 	sink                            ports.Sink
@@ -127,12 +125,40 @@ func (a *attempt) send(ctx context.Context, in domain.Intent) error {
 	if err = a.check(ctx); err != nil {
 		return err
 	}
+	var observation error
+	if a.route.Acquire != nil {
+		observe, err := a.route.Acquire(ctx)
+		if err != nil {
+			return err
+		}
+		defer func() { observe(observation, a.ttft) }()
+		// Acquire may have waited for routing state. A local veto still
+		// owns a slot, but is neither a provider failure nor a success.
+		observation = domain.Unavailable
+		if err = a.check(ctx); err != nil {
+			return err
+		}
+		if a.sink.Committed() {
+			return domain.UpstreamInterrupted
+		}
+		a.started = a.engine.Clock.Now()
+		if a.at.Lease.Deadline.Sub(a.started) < a.route.MinDuration {
+			return domain.DeadlineExceeded
+		}
+	}
 	a.out.Evidence = domain.Evidence{Execution: domain.PossiblySent}
-	s, err := a.engine.Adapter.Open(ctx, a.at, in)
+	s, err := a.route.Adapter.Open(ctx, a.at, in)
 	if err != nil {
+		observation = err
 		var failure *domain.Failure
 		if errors.As(err, &failure) {
 			a.out.ProviderRequestID, a.out.Evidence = failure.ProviderRequestID, failure.Evidence
+			// Only a transport failure before a stream exists can qualify. Preserve
+			// the original reason here, before sanitizing provider errors for HTTP.
+			var status *httpclient.StatusError
+			a.retryable = (failure.Reason == domain.UpstreamFailure || failure.Reason == domain.Unavailable || failure.Reason == domain.RateLimited) &&
+				!errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) &&
+				(!errors.As(err, &status) || status.Status == 429 || status.Status == 503)
 		}
 		return upstreamReason(err)
 	}
@@ -146,18 +172,26 @@ func (a *attempt) send(ctx context.Context, in domain.Intent) error {
 	})
 	// A complete JSON response can precede the very first Next. A late
 	// cancellation or downstream error must not erase a final receipt.
-	if source, ok := s.(openai.ReceiptStream); ok {
+	switch source := s.(type) {
+	case anthropic.ReceiptStream:
+		r := source.Receipt()
+		a.out.ProviderRequestID, a.out.Evidence = r.ProviderRequestID, r.Evidence
+		a.complete, a.usageFinal = r.Complete, r.UsageFinal
+	case openai.ReceiptStream:
 		r := source.Receipt()
 		a.out.ProviderRequestID, a.out.Evidence = r.ProviderRequestID, r.Evidence
 		a.complete, a.usageFinal = r.Complete, r.UsageFinal
 	}
+	observation = err
 	if consumeErr != nil {
+		observation = domain.Unavailable
 		return consumeErr
 	}
 	if err != nil {
 		return upstreamReason(err)
 	}
 	if !a.complete {
+		observation = domain.UpstreamInterrupted
 		return domain.UpstreamInterrupted
 	}
 	return nil
@@ -167,6 +201,8 @@ func upstreamReason(err error) domain.Reason {
 	switch {
 	case errors.Is(err, domain.DeadlineExceeded), errors.Is(err, context.DeadlineExceeded):
 		return domain.DeadlineExceeded
+	case errors.Is(err, domain.RateLimited):
+		return domain.RateLimited
 	case errors.Is(err, domain.Unavailable):
 		return domain.Unavailable
 	case errors.Is(err, domain.UpstreamInterrupted):
@@ -193,6 +229,9 @@ func (a *attempt) consume(ctx context.Context, stream bool, v domain.Event) erro
 		a.out.Evidence.Usage = &v.Usage
 	}
 	if v.CanCommit() {
+		if v.Kind == domain.TextDelta && a.ttft == 0 && !a.started.IsZero() {
+			a.ttft = a.engine.Clock.Now().Sub(a.started)
+		}
 		a.out.Evidence.Execution = domain.Executed
 		if stream && !a.streaming {
 			if err := a.engine.Ledger.MarkStreaming(ctx, a.at.Lease); err != nil {

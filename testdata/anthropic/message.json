@@ -1,0 +1,1 @@
+{"type":"message","id":"msg_lab","role":"assistant","model":"fake-text-b","content":[{"type":"text","text":"甲"},{"type":"text","text":"乙"}],"stop_reason":"max_tokens","stop_sequence":null,"usage":{"input_tokens":3,"output_tokens":8}}
