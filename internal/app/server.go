@@ -56,7 +56,7 @@ func New(ctx context.Context, ln net.Listener, c Config) (*Server, error) {
 		return nil, domain.Unavailable
 	}
 	s.close = pool.Close
-	deps, release, err := c.dependencies(pool)
+	deps, release, err := c.taskDependencies(ctx, pool, c.taskPolicies())
 	if err != nil {
 		return nil, err
 	}
