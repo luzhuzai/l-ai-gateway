@@ -1,0 +1,63 @@
+=== RUN   TestV50Committed
+=== RUN   TestV50Committed/h2_to_h3
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50Committed/h3_to_h2
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50Committed (1.99s)
+    --- FAIL: TestV50Committed/h2_to_h3 (0.99s)
+    --- FAIL: TestV50Committed/h3_to_h2 (1.00s)
+=== RUN   TestV50Committed
+=== RUN   TestV50Committed/h2_to_h3
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50Committed/h3_to_h2
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50Committed (1.94s)
+    --- FAIL: TestV50Committed/h2_to_h3 (0.97s)
+    --- FAIL: TestV50Committed/h3_to_h2 (0.97s)
+=== RUN   TestV50Committed
+=== RUN   TestV50Committed/h2_to_h3
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50Committed/h3_to_h2
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50Committed (1.93s)
+    --- FAIL: TestV50Committed/h2_to_h3 (0.96s)
+    --- FAIL: TestV50Committed/h3_to_h2 (0.97s)
+=== RUN   TestV50Committed
+=== RUN   TestV50Committed/h2_to_h3
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50Committed/h3_to_h2
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50Committed (1.95s)
+    --- FAIL: TestV50Committed/h2_to_h3 (0.97s)
+    --- FAIL: TestV50Committed/h3_to_h2 (0.98s)
+=== RUN   TestV50Committed
+=== RUN   TestV50Committed/h2_to_h3
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50Committed/h3_to_h2
+    recovery_test.go:107: unconfirmed settlement left paid admission open after committed SSE
+    recovery_test.go:121: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:222: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50Committed (1.92s)
+    --- FAIL: TestV50Committed/h2_to_h3 (0.97s)
+    --- FAIL: TestV50Committed/h3_to_h2 (0.96s)
+FAIL
+FAIL	github.com/luzhuzai/l-ai-gateway/test/rehearsal	10.073s
+FAIL

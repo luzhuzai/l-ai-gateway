@@ -1,0 +1,165 @@
+=== RUN   TestReviewV50AfterFinish
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestReviewV50AfterFinish (5.67s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h2_to_h3 (1.78s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h3_to_h2 (1.78s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h2_to_h3 (1.09s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h3_to_h2 (1.02s)
+=== RUN   TestReviewV50AfterFinish
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestReviewV50AfterFinish (5.56s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h2_to_h3 (1.78s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h3_to_h2 (1.83s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h2_to_h3 (0.98s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h3_to_h2 (0.97s)
+=== RUN   TestReviewV50AfterFinish
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_timeout/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h2_to_h3
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h2 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h3 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestReviewV50AfterFinish/pg_restart/h3_to_h2
+    review_test.go:51: outbox=2 postings=4
+    review_test.go:51: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    review_test.go:60: outbox=4 postings=8
+    review_test.go:60: physical=requests=attempts=2 reserved=132000 pending=1 held=66000 spent=18000 per parent reconcile=[0 0 0 0]
+    review_test.go:73: after success then delivery record unconfirmed: h3 HTTP=200 fallback=false frozen=false
+    review_test.go:75: ledger outage observed without a stop
+    review_test.go:88: after recovery ready=200, no recovery review, pending=66000: h2 HTTP=200 fallback=false frozen=false physical=3
+    review_test.go:90: outbox=6 postings=12
+    review_test.go:90: physical=requests=attempts=3 reserved=198000 pending=1 held=66000 spent=36000 per parent reconcile=[0 0 0 0]
+    review_test.go:93: new work reached provider before review
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestReviewV50AfterFinish (5.54s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h2_to_h3 (1.79s)
+    --- FAIL: TestReviewV50AfterFinish/pg_timeout/h3_to_h2 (1.77s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h2_to_h3 (0.98s)
+    --- FAIL: TestReviewV50AfterFinish/pg_restart/h3_to_h2 (1.00s)
+FAIL
+FAIL	github.com/luzhuzai/l-ai-gateway/test/rehearsal	18.915s
+FAIL

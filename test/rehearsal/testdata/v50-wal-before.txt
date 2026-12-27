@@ -1,0 +1,103 @@
+=== RUN   TestV50WAL
+=== RUN   TestV50WAL/zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 0/0 allowed recovery
+    recovery_test.go:234: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50WAL/padded_zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 00000000/00000000 allowed recovery
+    recovery_test.go:237: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50WAL (4.40s)
+    --- FAIL: TestV50WAL/zero (2.43s)
+    --- FAIL: TestV50WAL/padded_zero (1.97s)
+=== RUN   TestV50WAL
+=== RUN   TestV50WAL/zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 0/0 allowed recovery
+    recovery_test.go:234: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50WAL/padded_zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 00000000/00000000 allowed recovery
+    recovery_test.go:237: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50WAL (3.26s)
+    --- FAIL: TestV50WAL/zero (1.63s)
+    --- FAIL: TestV50WAL/padded_zero (1.63s)
+=== RUN   TestV50WAL
+=== RUN   TestV50WAL/zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 0/0 allowed recovery
+    recovery_test.go:234: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50WAL/padded_zero
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: outbox=2 postings=4
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:226: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:226: outbox=3 postings=6
+    recovery_test.go:226: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:229: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=1 spent=10000 unresolved=0 backlog=0 diff=[0 0 0 0] verdict=LOCAL-ONLY
+    recovery_test.go:231: invalid WAL 00000000/00000000 allowed recovery
+    recovery_test.go:237: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50WAL (3.33s)
+    --- FAIL: TestV50WAL/zero (1.66s)
+    --- FAIL: TestV50WAL/padded_zero (1.67s)
+FAIL
+FAIL	github.com/luzhuzai/l-ai-gateway/test/rehearsal	11.745s
+FAIL
+=== RUN   TestV50WAL
+=== RUN   TestV50WAL/malformed
+    recovery_test.go:227: outbox=2 postings=4
+    recovery_test.go:227: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:227: outbox=2 postings=4
+    recovery_test.go:227: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:227: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=0 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:227: outbox=3 postings=6
+    recovery_test.go:227: physical=requests=attempts=1 reserved=66000 pending=0 held=0 spent=10000 per parent reconcile=[0 0 0 0]
+    recovery_test.go:230: ERROR: invalid input syntax for type pg_lsn: "not-an-lsn" (SQLSTATE 22P02)
+    fixture_test.go:263: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50WAL (2.07s)
+    --- FAIL: TestV50WAL/malformed (2.07s)
+FAIL
+FAIL	github.com/luzhuzai/l-ai-gateway/test/rehearsal	2.419s
+FAIL

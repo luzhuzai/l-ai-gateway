@@ -82,3 +82,7 @@ bench-window: require-pg
 bench-audit: require-pg
 	$(call suite,-tags=bench_integration -run '^TestBenchAudit$$' ./bench)
 	@python3 bench/test_check.py
+
+.PHONY: rehearse-local
+rehearse-local:
+	@sh deploy/rehearsal/local.sh

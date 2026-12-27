@@ -1,0 +1,123 @@
+=== RUN   TestV50LedgerTimeout
+=== RUN   TestV50LedgerTimeout/pg_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=503 unavailable frozen=true
+    recovery_test.go:106: entrance POSTs including rejections h2=2 h3=2
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h3=503 ready=200 h2=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/pg_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=503 unavailable frozen=true
+    recovery_test.go:108: entrance POSTs including rejections h2=1 h3=3
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h2=503 ready=200 h3=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50LedgerTimeout (15.19s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h2_to_h3 (1.88s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h3_to_h2 (1.78s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h2_to_h3 (5.74s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h3_to_h2 (5.79s)
+=== RUN   TestV50LedgerTimeout
+=== RUN   TestV50LedgerTimeout/pg_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=503 unavailable frozen=true
+    recovery_test.go:106: entrance POSTs including rejections h2=2 h3=2
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h3=503 ready=200 h2=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/pg_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=503 unavailable frozen=true
+    recovery_test.go:108: entrance POSTs including rejections h2=1 h3=3
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h2=503 ready=200 h3=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50LedgerTimeout (15.02s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h2_to_h3 (1.74s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h3_to_h2 (1.72s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h2_to_h3 (5.74s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h3_to_h2 (5.82s)
+=== RUN   TestV50LedgerTimeout
+=== RUN   TestV50LedgerTimeout/pg_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=503 unavailable frozen=true
+    recovery_test.go:106: entrance POSTs including rejections h2=2 h3=2
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h3=503 ready=200 h2=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/pg_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=503 unavailable frozen=true
+    recovery_test.go:108: entrance POSTs including rejections h2=1 h3=3
+    recovery_test.go:111: outbox=2 postings=4
+    recovery_test.go:111: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:112: watermark=true foreign=404 physical=1 requests=1 attempts=1 charges=0 spent=0 unresolved=1 backlog=2 diff=[0 0 0 0] verdict=NO-GO
+    recovery_test.go:116: V50 unlocked h2=503 ready=200 h3=503
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h2_to_h3
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h2=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h3 rejection 503 without dispatch, got h3 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+=== RUN   TestV50LedgerTimeout/gateway_first/h3_to_h2
+    recovery_test.go:94: outbox=2 postings=4
+    recovery_test.go:94: physical=requests=attempts=1 reserved=66000 pending=1 held=66000 spent=0 per parent reconcile=[0 0 0 0]
+    recovery_test.go:99: blocked gateway_requests lookup h3=504 deadline_exceeded frozen=false
+    recovery_test.go:99: lookup timeout returned without freezing both entrances
+    recovery_test.go:102: expected h2 rejection 503 without dispatch, got h2 200
+    fixture_test.go:268: TCP/UDP released, additional sessions=0 advisory locks=0
+--- FAIL: TestV50LedgerTimeout (14.92s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h2_to_h3 (1.71s)
+    --- PASS: TestV50LedgerTimeout/pg_first/h3_to_h2 (1.76s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h2_to_h3 (5.71s)
+    --- FAIL: TestV50LedgerTimeout/gateway_first/h3_to_h2 (5.75s)
+FAIL
+FAIL	github.com/luzhuzai/l-ai-gateway/test/rehearsal	46.252s
+FAIL
