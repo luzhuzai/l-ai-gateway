@@ -1,0 +1,15 @@
+﻿序号,历史检索式,当时结果数
+1,topic:ai-gateway stars:>=50,221
+2,topic:llm-gateway stars:>=50,140
+3,"""ai gateway"" in:name,description stars:>=50",138
+4,"""llm gateway"" in:name,description stars:>=50",58
+5,"""AI 网关"" in:name,description stars:>=50",15
+6,"""大模型网关"" in:name,description stars:>=50",1
+7,"""llm proxy"" in:name,description stars:>=100",11
+8,"""AI 代理"" ""中转"" stars:>=50",0
+9,topic:llm-proxy stars:>=100,59
+10,"""OpenAI proxy"" in:name,description stars:>=100",16
+11,"""模型中转"" stars:>=50",2
+12,"""LLM router"" in:name,description stars:>=100",28
+13,topic:ai-gateway stars:10..49,216
+14,topic:llm-gateway stars:10..49,168

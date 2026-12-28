@@ -1,0 +1,95 @@
+﻿正文链接,来源,章节
+main 快照 ebc4711,https://github.com/luzhuzai/l-ai-gateway/tree/ebc47111df1bd001d780d50be4e6687c96e457bf,01　产品决策与范围
+G05–G07 第二轮报告,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G05-G07-regression-r2.md,01　产品决策与范围
+config.go,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/app/config.go,01　产品决策与范围
+fallback.go,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/app/fallback.go,01　产品决策与范围
+G16,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G16.md,01　产品决策与范围
+G17,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G17.md,01　产品决策与范围
+G19,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G19.md,01　产品决策与范围
+One API,https://github.com/songquanpeng/one-api,02　调研结果与选型依据
+New API,https://github.com/QuantumNous/new-api,02　调研结果与选型依据
+New API 密钥,https://docs.newapi.pro/zh/docs/guide/feature-guide/user/token,02　调研结果与选型依据
+游乐场,https://docs.newapi.pro/zh/docs/guide/feature-guide/user/playground,02　调研结果与选型依据
+支付,https://docs.newapi.pro/zh/docs/guide/console/settings/payment-settings,02　调研结果与选型依据
+许可说明,https://github.com/QuantumNous/new-api-docs/blob/main/docs/wiki/project-introduction.md,02　调研结果与选型依据
+Sub2API,https://github.com/Wei-Shaw/sub2api/blob/main/docs/PAYMENT.md,02　调研结果与选型依据
+One Hub,https://github.com/MartialBE/one-hub,02　调研结果与选型依据
+Done Hub,https://github.com/deanxv/done-hub,02　调研结果与选型依据
+LiteLLM,https://docs.litellm.ai/docs/proxy/identities_and_budgets,02　调研结果与选型依据
+Bifrost,https://github.com/maximhq/bifrost,02　调研结果与选型依据
+AxonHub,https://github.com/looplj/axonhub,02　调研结果与选型依据
+Portkey,https://github.com/Portkey-AI/gateway,02　调研结果与选型依据
+LLM Gateway,https://github.com/theopenco/llmgateway,02　调研结果与选型依据
+APIPark,https://github.com/APIParkLab/APIPark,02　调研结果与选型依据
+Higress,https://higress.cn/docs/ai/scene-guide/multi-proxy,02　调研结果与选型依据
+Kong,https://github.com/Kong/kong,02　调研结果与选型依据
+OpenRouter,https://openrouter.ai/docs/guides/routing/provider-selection,02　调研结果与选型依据
+Cloudflare,https://developers.cloudflare.com/ai-gateway/features/routing/dynamic-routing/,02　调研结果与选型依据
+RouteLLM,https://github.com/lm-sys/RouteLLM,02　调研结果与选型依据
+vLLM Semantic Router,https://github.com/vllm-project/semantic-router,02　调研结果与选型依据
+RouteWise,https://github.com/HarvardMadSys/RouteWise,02　调研结果与选型依据
+OpenMeter,https://openmeter.io/docs/metering/events/usage-events,02　调研结果与选型依据
+Lago,https://getlago.com/docs/v2/guide/events/retrieve-usage,02　调研结果与选型依据
+Keycloak,https://www.keycloak.org/docs/26.6.4/server_admin/index.html,02　调研结果与选型依据
+OpenFGA,https://openfga.dev/docs/modeling/organization-context-authorization,02　调研结果与选型依据
+飞书开放平台,https://open.feishu.cn/document/introduction-2?lang=zh-CN,02　调研结果与选型依据
+Stripe Workbench,https://docs.stripe.com/workbench/overview,02　调研结果与选型依据
+FrugalGPT,https://arxiv.org/abs/2305.05176,02　调研结果与选型依据
+RouteLLM,https://arxiv.org/abs/2406.18665,02　调研结果与选型依据
+RouterArena,https://arxiv.org/abs/2510.00202,02　调研结果与选型依据
+LLMRouter,https://arxiv.org/abs/2608.06867,02　调研结果与选型依据
+同模型市场差异 FACET,https://arxiv.org/abs/2609.37902,02　调研结果与选型依据
+API 供应商差异研究,https://arxiv.org/abs/2605.02821,02　调研结果与选型依据
+RouteWise 公开稿,https://realtmxi.github.io/files/2027-eurosys-routewise.pdf,02　调研结果与选型依据
+Harvard 研讨,https://systems.seas.harvard.edu/seminar/2026-08-31-haoran-ni/,02　调研结果与选型依据
+Online Linear Programming for Multi-Objective Routing,https://proceedings.mlr.press/v306/chen26ft.html,02　调研结果与选型依据
+Three Types of Cost-Aware LLM Routing,https://arxiv.org/abs/2612.07500,02　调研结果与选型依据
+SLARouter,https://arxiv.org/abs/2606.19376,02　调研结果与选型依据
+OpenRouter 路由重构,https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/,02　调研结果与选型依据
+LLM Gateway 渠道指南,https://llmgateway.io/blog/llm-routing-carriers-guide,02　调研结果与选型依据
+Yifan Lu 作者帖,https://www.linkedin.com/posts/yifan-lu-471611241_excited-to-share-our-new-work-routerarena-activity-7394057031269351424-7nOK,02　调研结果与选型依据
+Jiarong Xing 作者帖,https://www.linkedin.com/posts/jiarong-xing-8b16a2160_llm-machinelearning-ai-activity-7467599875707179008-3Y8h,02　调研结果与选型依据
+Cloudflare MCP 工程文章,https://blog.cloudflare.com/code-mode-mcp/,02　调研结果与选型依据
+MCP 协议演进,https://blog.modelcontextprotocol.io/posts/2026-07-28/,02　调研结果与选型依据
+Scalar,https://github.com/scalar/scalar,04　平台架构与代码边界
+现有 auth.Store,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/auth/store.go,04　平台架构与代码边界
+RFC 9700,https://www.rfc-editor.org/rfc/rfc9700,05　用户、租户、权限与密钥
+PostgreSQL 16 RLS,https://www.postgresql.org/docs/16/ddl-rowsecurity.html,05　用户、租户、权限与密钥
+飞书 API Explorer,https://open.feishu.cn/document/tools-and-sdks/api-explorer-guide,06　开放平台与五种接入
+OpenRouter BYOK,https://openrouter.ai/docs/guides/overview/auth/byok,06　开放平台与五种接入
+设备授权,https://www.rfc-editor.org/rfc/rfc8628,06　开放平台与五种接入
+OpenAI Python 重试说明,https://github.com/openai/openai-python#retries,06　开放平台与五种接入
+OpenAPI Generator,https://github.com/OpenAPITools/openapi-generator,06　开放平台与五种接入
+AsyncAPI,https://github.com/asyncapi/spec,06　开放平台与五种接入
+MCP 2026-07-28 变更,https://modelcontextprotocol.io/specification/2026-07-28/changelog,06　开放平台与五种接入
+Go SDK,https://github.com/modelcontextprotocol/go-sdk,06　开放平台与五种接入
+官方规范,https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization,06　开放平台与五种接入
+飞书 MCP,https://github.com/larksuite/lark-openapi-mcp,06　开放平台与五种接入
+CLI,https://github.com/larksuite/cli,06　开放平台与五种接入
+OWASP,https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html,06　开放平台与五种接入
+Cloudflare WS,https://developers.cloudflare.com/ai-gateway/usage/websockets-api/non-realtime-api/,06　开放平台与五种接入
+官方文档和 SDK,https://github.com/alipay/alipay-easysdk/blob/master/APIDoc.md,08　支付宝、微信和信用卡
+Native,https://pay.wechatpay.cn/doc/v3/merchant/4012791891,08　支付宝、微信和信用卡
+官方 Go SDK,https://github.com/wechatpay-apiv3/wechatpay-go,08　支付宝、微信和信用卡
+退款说明,https://pay.wechatpay.cn/doc/v3/merchant/4012791883,08　支付宝、微信和信用卡
+交易和资金账单,https://pay.wechatpay.cn/doc/v3/merchant/4013071218,08　支付宝、微信和信用卡
+银联在线网关,https://cn.unionpay.com/upowhtml/cn/templates/paymentPresentation/paymentPresentation.html,08　支付宝、微信和信用卡
+Stripe Checkout,https://docs.stripe.com/checkout/fulfillment,08　支付宝、微信和信用卡
+连连全球收单,https://global.lianlianpay.com/products/acquiring,08　支付宝、微信和信用卡
+Stripe 全球开户列表,https://stripe.com/global,08　支付宝、微信和信用卡
+储值类目,https://stripe.com/legal/restricted-businesses,08　支付宝、微信和信用卡
+PCI 责任范围,https://docs.stripe.com/security/guide,08　支付宝、微信和信用卡
+Webhook 规则,https://docs.stripe.com/webhooks,08　支付宝、微信和信用卡
+退款,https://docs.stripe.com/refunds,08　支付宝、微信和信用卡
+争议,https://docs.stripe.com/disputes,08　支付宝、微信和信用卡
+Payout reconciliation,https://docs.stripe.com/reports/payout-reconciliation,08　支付宝、微信和信用卡
+G11,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G11.md,09　路由产品与决策顺序
+G12,https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G12.md,09　路由产品与决策顺序
+OpenTelemetry 实践,https://opentelemetry.io/blog/2026/genai-observability/,11　治理、安全与可运营性
+互联网信息服务管理办法,https://xzfg.moj.gov.cn/front/law/detail?LawID=1756,11　治理、安全与可运营性
+暂行办法,https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm,11　治理、安全与可运营性
+网信办公告,https://www.cac.gov.cn/2026-11/20/c_1796918603542950.htm,11　治理、安全与可运营性
+生成合成内容标识办法,https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm,11　治理、安全与可运营性
+个人信息保护法,https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_04a0f1fb5df244e39688fd5372623a8d.html,11　治理、安全与可运营性
+OpenAI 服务协议,https://openai.com/policies/services-agreement/,11　治理、安全与可运营性
+消费者权益保护法实施条例第二十二条,https://xzfg.moj.gov.cn/front/law/detail?LawID=1708,11　治理、安全与可运营性

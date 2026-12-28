@@ -1,0 +1,39 @@
+{
+  "state": "OK",
+  "integer": false,
+  "requests": {
+    "interactive": {
+      "A": 200.0,
+      "B": 400.0
+    },
+    "batch": {
+      "A": 400.0,
+      "B": 0.0
+    }
+  },
+  "expected_cny": 11.0,
+  "breach": {
+    "interactive": 0.04666667,
+    "batch": 0.08
+  },
+  "slack": {
+    "interactive.breaches": 2.0,
+    "batch.breaches": 28.0,
+    "A.rpm": 0.0,
+    "A.tpm": 240000.0,
+    "A.slot_seconds": 300.0,
+    "B.rpm": 600.0,
+    "B.tpm": 1520000.0,
+    "B.slot_seconds": 4160.0
+  },
+  "local_capacity_value": {
+    "interactive.breaches": 0.0,
+    "batch.breaches": 0.0,
+    "A.rpm": 0.003,
+    "A.tpm": 0.0,
+    "A.slot_seconds": 0.0,
+    "B.rpm": 0.0,
+    "B.tpm": 0.0,
+    "B.slot_seconds": 0.0
+  }
+}
