@@ -1,0 +1,136 @@
+{
+  "admin": {
+    "address": {"pipe": {"path": "deploy/envoy/runtime/admin.sock", "mode": 384}}
+  },
+  "static_resources": {
+    "listeners": [{
+      "name": "edge_tcp",
+      "enable_reuse_port": false,
+      "address": {"socket_address": {"protocol": "TCP", "address": "0.0.0.0", "port_value": 443}},
+      "per_connection_buffer_limit_bytes": 65536,
+      "filter_chains": [{
+        "transport_socket_connect_timeout": "5s",
+        "transport_socket": {
+          "name": "envoy.transport_sockets.tls",
+          "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext",
+            "common_tls_context": {
+              "alpn_protocols": ["h2"],
+              "tls_params": {"tls_minimum_protocol_version": "TLSv1_3", "tls_maximum_protocol_version": "TLSv1_3"},
+              "tls_certificates": [{
+                "certificate_chain": {"filename": "deploy/envoy/runtime/edge.pem"},
+                "private_key": {"filename": "deploy/envoy/runtime/edge-key.pem"}
+              }]
+            }
+          }
+        },
+        "filters": [{
+          "name": "envoy.filters.network.http_connection_manager",
+          "typed_config": {
+            "@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",
+            "stat_prefix": "gateway",
+            "codec_type": "HTTP2",
+            "http2_protocol_options": {
+              "max_concurrent_streams": 64,
+              "initial_stream_window_size": 65536,
+              "initial_connection_window_size": 1048576
+            },
+            "common_http_protocol_options": {
+              "idle_timeout": "90s",
+              "max_stream_duration": "135s",
+              "headers_with_underscores_action": "REJECT_REQUEST"
+            },
+            "max_request_headers_kb": 16,
+            "request_headers_timeout": "5s",
+            "request_timeout": "20s",
+            "stream_idle_timeout": "130s",
+            "drain_timeout": "5s",
+            "use_remote_address": true,
+            "xff_num_trusted_hops": 0,
+            "skip_xff_append": true,
+            "forward_client_cert_details": "SANITIZE",
+            "generate_request_id": false,
+            "early_header_mutation_extensions": [{
+              "name": "envoy.http.early_header_mutation.header_mutation",
+              "typed_config": {
+                "@type": "type.googleapis.com/envoy.extensions.http.early_header_mutation.header_mutation.v3.HeaderMutation",
+                "mutations": [
+                  {"remove_on_match": {"key_matcher": {"prefix": "x-envoy-"}}},
+                  {"remove_on_match": {"key_matcher": {"prefix": "x-forwarded-"}}},
+                  {"remove_on_match": {"key_matcher": {"safe_regex": {"regex": "x-(auth|authenticated|tenant|project|principal|user|remote|original|client)(-.*)?"}}}},
+                  {"remove_on_match": {"key_matcher": {"safe_regex": {"regex": "x-(gateway|gw|proxy|retry|budget|upstream|route|model|timeout|provider)(-.*)?"}}}},
+                  {"remove": "forwarded"},
+                  {"remove": "x-real-ip"},
+                  {"remove": "x-request-id"},
+                  {"remove": "grpc-timeout"},
+                  {"remove": "proxy-authorization"},
+                  {"remove": "cookie"}
+                ]
+              }
+            }],
+            "route_config": {
+              "name": "gateway_api",
+              "request_headers_to_remove": ["x-forwarded-for", "x-forwarded-proto", "x-envoy-external-address", "x-envoy-internal"],
+              "virtual_hosts": [{
+                "name": "gateway",
+                "domains": ["gateway.example.com"],
+                "routes": [{
+                  "match": {"safe_regex": {"regex": "/(v1/chat/completions|gw/v1/(tasks(/[^/]+(/cancel)?)?|requests/[^/]+))"}},
+                  "route": {"cluster": "go_h2", "timeout": "0s"}
+                }]
+              }]
+            },
+            "http_filters": [{
+              "name": "envoy.filters.http.router",
+              "typed_config": {
+                "@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router",
+                "suppress_envoy_headers": true
+              }
+            }]
+          }
+        }]
+      }]
+    }],
+    "clusters": [{
+      "name": "go_h2",
+      "type": "STATIC",
+      "connect_timeout": "2s",
+      "per_connection_buffer_limit_bytes": 65536,
+      "circuit_breakers": {"thresholds": [{"max_retries": 0, "max_requests": 128, "max_pending_requests": 32}]},
+      "load_assignment": {
+        "cluster_name": "go_h2",
+        "endpoints": [{"lb_endpoints": [{"endpoint": {
+          "address": {"socket_address": {"protocol": "TCP", "address": "127.0.0.1", "port_value": 8443}}
+        }}]}]
+      },
+      "typed_extension_protocol_options": {
+        "envoy.extensions.upstreams.http.v3.HttpProtocolOptions": {
+          "@type": "type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions",
+          "common_http_protocol_options": {"idle_timeout": "75s"},
+          "explicit_http_config": {
+            "http2_protocol_options": {
+              "max_concurrent_streams": 64,
+              "initial_stream_window_size": 65536,
+              "initial_connection_window_size": 1048576
+            }
+          }
+        }
+      },
+      "transport_socket": {
+        "name": "envoy.transport_sockets.tls",
+        "typed_config": {
+          "@type": "type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext",
+          "sni": "gateway.example.com",
+          "common_tls_context": {
+            "alpn_protocols": ["h2"],
+            "tls_params": {"tls_minimum_protocol_version": "TLSv1_3", "tls_maximum_protocol_version": "TLSv1_3"},
+            "validation_context": {
+              "trusted_ca": {"filename": "deploy/envoy/runtime/go-ca.pem"},
+              "match_typed_subject_alt_names": [{"san_type": "DNS", "matcher": {"exact": "gateway.example.com"}}]
+            }
+          }
+        }
+      }
+    }]
+  }
+}
