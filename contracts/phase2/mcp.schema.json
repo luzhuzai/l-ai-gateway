@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.example.invalid/phase2/mcp.schema.json",
+  "title": "MCP 2026-07-28",
+  "description": "远程逐次复核 issuer、audience、resource、scope、到期与镜像头。stdio 使用本地认证。generate 的幂等键在投影前剥离，另需服务端授权。",
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "io.modelcontextprotocol/protocolVersion": {"const":"2026-07-28"},
+        "io.modelcontextprotocol/clientInfo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {"type":"string","minLength":1,"maxLength":128},
+            "version": {"type":"string","minLength":1,"maxLength":128}
+          },
+          "required": ["name","version"]
+        },
+        "io.modelcontextprotocol/clientCapabilities": {"type":"object"}
+      },
+      "required": [
+        "io.modelcontextprotocol/protocolVersion",
+        "io.modelcontextprotocol/clientInfo",
+        "io.modelcontextprotocol/clientCapabilities"
+      ]
+    },
+    "models_list": {"type":"object","additionalProperties":false,"properties":{}},
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type":"string","minLength":1,"maxLength":128},
+        "prompt_tokens": {"type":"integer","minimum":0},
+        "max_completion_tokens": {"type":"integer","minimum":1}
+      },
+      "required": ["model","prompt_tokens","max_completion_tokens"]
+    },
+    "request_get": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+      },
+      "required": ["request_id"]
+    },
+    "generate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type":"string","minLength":1,"maxLength":128},
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"role":{"enum":["system","user","assistant"]},"content":{"type":"string","maxLength":65536}},
+            "required": ["role","content"]
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "max_completion_tokens": {"type":"integer","minimum":1},
+        "stream": {"const":false},
+        "idempotency_key": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9._~-]+$"}
+      },
+      "required": ["model","messages","max_completion_tokens","stream","idempotency_key"]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+            "currency": {"const":"CNY"},
+            "charged_nanos": {"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"}
+          },
+          "required": ["request_id","currency","charged_nanos"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+            "status": {"type":"string","minLength":1,"maxLength":128}
+          },
+          "required": ["request_id","status"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"models":{"type":"array","items":{"type":"string","minLength":1,"maxLength":128},"maxItems":256}},
+          "required": ["models"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quote_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+            "currency": {"const":"CNY"},
+            "estimated_max_nanos": {"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"},
+            "price_version": {"type":"string","minLength":1,"maxLength":128},
+            "contract_version": {"type":"string","minLength":1,"maxLength":128},
+            "meter_version": {"type":"string","minLength":1,"maxLength":128},
+            "model": {"type":"string","minLength":1,"maxLength":128},
+            "expires_at": {"type":"string","format":"date-time"},
+            "assumptions": {"$ref":"#/$defs/quote"}
+          },
+          "required": [
+            "quote_id",
+            "currency",
+            "estimated_max_nanos",
+            "price_version",
+            "contract_version",
+            "meter_version",
+            "model",
+            "expires_at",
+            "assumptions"
+          ]
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": {"const":"2.0"},
+        "id": {"oneOf":[{"type":"string","minLength":1,"maxLength":128},{"type":"integer"}]},
+        "method": {"const":"tools/call"},
+        "params": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"_meta":{"$ref":"#/$defs/meta"},"name":{"const":"models_list"},"arguments":{"$ref":"#/$defs/models_list"}},
+              "required": ["_meta","name","arguments"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"_meta":{"$ref":"#/$defs/meta"},"name":{"const":"quote"},"arguments":{"$ref":"#/$defs/quote"}},
+              "required": ["_meta","name","arguments"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"_meta":{"$ref":"#/$defs/meta"},"name":{"const":"request_get"},"arguments":{"$ref":"#/$defs/request_get"}},
+              "required": ["_meta","name","arguments"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"_meta":{"$ref":"#/$defs/meta"},"name":{"const":"generate"},"arguments":{"$ref":"#/$defs/generate"}},
+              "required": ["_meta","name","arguments"]
+            }
+          ]
+        }
+      },
+      "required": ["jsonrpc","id","method","params"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": {"const":"2.0"},
+        "id": {"oneOf":[{"type":"string","minLength":1,"maxLength":128},{"type":"integer"}]},
+        "method": {"enum":["server/discover","tools/list"]},
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"_meta":{"$ref":"#/$defs/meta"}},
+          "required": ["_meta"]
+        }
+      },
+      "required": ["jsonrpc","id","method","params"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": {"const":"2.0"},
+        "id": {"oneOf":[{"type":"string","minLength":1,"maxLength":128},{"type":"integer"}]},
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"type":{"const":"text"},"text":{"type":"string","maxLength":65536}},
+                "required": ["type","text"]
+              },
+              "maxItems": 256
+            },
+            "structuredContent": {"$ref":"#/$defs/result"},
+            "isError": {"const":false}
+          },
+          "required": ["content","structuredContent","isError"]
+        }
+      },
+      "required": ["jsonrpc","id","result"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": {"const":"2.0"},
+        "id": {"oneOf":[{"type":"string","minLength":1,"maxLength":128},{"type":"integer"}]},
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"code":{"type":"integer"},"message":{"type":"string","minLength":1,"maxLength":128}},
+          "required": ["code","message"]
+        }
+      },
+      "required": ["jsonrpc","id","error"]
+    }
+  ]
+}
