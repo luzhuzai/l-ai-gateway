@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.example.invalid/phase2/events.schema.json",
+  "title": "outbox.v1",
+  "description": "按类型、聚合、租户及修订去重。消费者以 consumer 与 event_id 去重。未知版本和同版异值隔离。",
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "schema_version": {"const":1},
+        "occurred_at": {"type":"string","format":"date-time"},
+        "aggregate_id": {
+          "type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "按 aggregate_type 引用实际父记录。project、request、attempt 分别等于 scope.project_id、request_id、attempt_id，hold 使用 scope.request_id。membership 和 credential 分别等于 payload.user_id 和 key_id。order 和 contract 引用当前租户的订单和合同。user 和 inbox 引用全局用户和回调收件。写入事务校验标识相等及父记录归属。"
+        },
+        "revision": {"type":"integer","minimum":1},
+        "trace_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "event_type": {"type":"string","minLength":1,"maxLength":128},
+        "aggregate_type": {"type":"string","minLength":1,"maxLength":128},
+        "scope": {"type":"object"},
+        "payload": {"type":"object"}
+      },
+      "required": [
+        "event_id",
+        "schema_version",
+        "occurred_at",
+        "aggregate_id",
+        "revision",
+        "trace_id",
+        "event_type",
+        "aggregate_type",
+        "scope",
+        "payload"
+      ]
+    }
+  },
+  "allOf": [
+    {"$ref":"#/$defs/envelope"},
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "event_type": {"const":"identity.registered"},
+            "aggregate_type": {"const":"user"},
+            "scope": {"type":"object","additionalProperties":false,"properties":{}},
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"security_version":{"type":"integer","minimum":1}},
+              "required": ["security_version"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"callback.received"},
+            "aggregate_type": {"const":"inbox"},
+            "scope": {"type":"object","additionalProperties":false,"properties":{}},
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"channel":{"enum":["alipay","wechat","card"]}},
+              "required": ["channel"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"membership.changed"},
+            "aggregate_type": {"const":"membership"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "user_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "active": {"type":"boolean"}
+              },
+              "required": ["user_id","active"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"showcase.changed"},
+            "aggregate_type": {"const":"project"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "project_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id","project_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"visible":{"type":"boolean"}},
+              "required": ["visible"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"credential.revoked"},
+            "aggregate_type": {"const":"credential"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "project_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "principal_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id","project_id","principal_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "family_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "auth_revision": {"type":"integer","minimum":1}
+              },
+              "required": ["key_id","family_id","auth_revision"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"price.published"},
+            "aggregate_type": {"const":"contract"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "price_version": {"type":"string","minLength":1,"maxLength":128},
+                "contract_version": {"type":"string","minLength":1,"maxLength":128}
+              },
+              "required": ["price_version","contract_version"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"request.registered"},
+            "aggregate_type": {"const":"request"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "project_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "principal_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id","project_id","principal_id","request_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"price_version":{"type":"string","minLength":1,"maxLength":128}},
+              "required": ["price_version"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"usage.recorded"},
+            "aggregate_type": {"const":"attempt"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "project_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "principal_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "attempt_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id","project_id","principal_id","request_id","attempt_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "meter": {"type":"string","minLength":1,"maxLength":128},
+                "source": {"type":"string","minLength":1,"maxLength":128},
+                "units": {"type":"integer","minimum":0}
+              },
+              "required": ["meter","source","units"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"retail.changed"},
+            "aggregate_type": {"const":"hold"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "project_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "principal_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+                "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id","project_id","principal_id","request_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"currency":{"const":"CNY"},"status":{"enum":["HELD","PENDING","RELEASED","SETTLED"]}},
+              "required": ["currency","status"]
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {"const":"order.changed"},
+            "aggregate_type": {"const":"order"},
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tenant_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}
+              },
+              "required": ["tenant_id"]
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {"payment_status":{"enum":["OPEN","PAID","CLOSED","EXCEPTION"]}},
+              "required": ["payment_status"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

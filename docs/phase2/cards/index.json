@@ -1,0 +1,966 @@
+[
+  {
+    "id": "G21",
+    "title": "冻结本地完整交付基线",
+    "deps": [],
+    "scope": "仅本卡报告",
+    "plan": [
+      "只读核查本地一期最终版本，参照 ebc47111df1bd001d780d50be4e6687c96e457bf 的验收记录核查 G01–G20 实际存在、已验收、可选、未证实能力，保留未提交和未跟踪内容摘要",
+      "对比线上可见提交、部署制品、脚本、PG 迁移、API 和本地最终补丁。列出二期目录映射、旧 Key 映射、历史 USD 账及回归命令",
+      "先审查验证目标是否可能修改文件或连接外部服务。对副本执行隔离基线回归，必要时按模块记录阻塞；不重新替一期验收"
+    ],
+    "cases": [
+      {
+        "id": "V58",
+        "task": "G21",
+        "scenario": "只在本地存在关键补丁",
+        "expected": "记录相关文件内容摘要与复现步骤，不从旧 HEAD 单独推断"
+      },
+      {
+        "id": "V59",
+        "task": "G21",
+        "scenario": "旧请求重放、授权后旧失败回执、取消补证",
+        "expected": "核对供应商实际接收与冻结、补差和稳定请求标识"
+      },
+      {
+        "id": "V60",
+        "task": "G21",
+        "scenario": "验收记录不全或环境缺失",
+        "expected": "逐项分级，不允许误记 PASS"
+      }
+    ],
+    "cmd": "git diff --stat\ngit ls-files --others --exclude-standard\ngo test -count=1 ./internal/domain/..."
+  },
+  {
+    "id": "G22",
+    "title": "冻结二期公共契约与增量迁移",
+    "deps": [
+      "G21"
+    ],
+    "scope": "contracts/phase2、migrations/phase2、docs/adr/phase2、internal/ports/phase2、cmd/console、cmd/ops、internal/app/phase2、go.mod、go.sum、test/phase2/g22",
+    "plan": [
+      "建立增量 OpenAPI、事件、WS 与 MCP Schema，固定租户、报价、幂等、错误码、版本、权限和审计字段，区分 /console/v1 与 /ops/v1",
+      "依据本地真实表设计追加式迁移，提供各业务表、复合租户外键、去重索引、最小角色、兼容视图和回填校验。独立评审后才变更共享端口与 Go 依赖",
+      "搭建模块注册、隔离 PG 测试入口、回调原文签名边界、事件版本和回退开关。确定后续装配文件，避免并行改公共入口"
+    ],
+    "cases": [
+      {
+        "id": "V61",
+        "task": "G22",
+        "scenario": "带历史记录的 PG16 重复升级及回退旧应用",
+        "expected": "保留原标识与 USD 余额，无客户追溯扣款"
+      },
+      {
+        "id": "V62",
+        "task": "G22",
+        "scenario": "不同租户的父子记录拼接",
+        "expected": "数据库和 API 拒绝"
+      },
+      {
+        "id": "V63",
+        "task": "G22",
+        "scenario": "旧版 SDK 与新版服务互调",
+        "expected": "原字段、幂等冲突及查询指针兼容"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g22/..."
+  },
+  {
+    "id": "G23",
+    "title": "建立账户、登录与个人资料服务",
+    "deps": [
+      "G22"
+    ],
+    "scope": "internal/iam/identity、internal/iam/session、internal/console/profile、test/phase2/g23",
+    "plan": [
+      "接入成熟 OIDC 身份服务，使用 issuer + subject 唯一映射用户，建立注册激活、验证、登录、退出全端、注销保留与恢复流程",
+      "实现授权码及 PKCE、校验回调、HttpOnly 会话、CSRF 保护、MFA 提级、会话轮换、个人资料和安全通知",
+      "统一错误形态、速率限制及敏感变更审计。处理账号停用与组织归属交接"
+    ],
+    "cases": [
+      {
+        "id": "V64",
+        "task": "G23",
+        "scenario": "相同邮箱但不同身份提供者",
+        "expected": "未经验证不会自动合并"
+      },
+      {
+        "id": "V65",
+        "task": "G23",
+        "scenario": "重复回调、过期验证码、全端退出后继续使用旧会话",
+        "expected": "拒绝并可审计"
+      },
+      {
+        "id": "V66",
+        "task": "G23",
+        "scenario": "唯一组织负责人请求注销",
+        "expected": "要求完成交接，保留依法需要的账务记录"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g23/..."
+  },
+  {
+    "id": "G24",
+    "title": "组织、项目和最小权限体系",
+    "deps": [
+      "G23"
+    ],
+    "scope": "internal/iam/tenant、internal/iam/policy、internal/console/projects、test/phase2/g24",
+    "plan": [
+      "组织即租户，建立个人默认项目、邀请入组、角色交接、退出、项目归档、项目服务账号及授权版本",
+      "实现用户、角色、操作、资源范围与条件的交集校验，区分 Owner、管理员、开发者、财务、只读与平台运营。列表、导出、历史查询同样过滤",
+      "验证连接池租户上下文仅事务内有效。去除最后一个所有者时加锁保护，权限变更发出失效事件"
+    ],
+    "cases": [
+      {
+        "id": "V67",
+        "task": "G24",
+        "scenario": "切换组织后复用同一连接与旧项目 ID",
+        "expected": "详情、列表及导出无泄漏"
+      },
+      {
+        "id": "V68",
+        "task": "G24",
+        "scenario": "并发移除两位最终所有者",
+        "expected": "至少保留一位合法所有者"
+      },
+      {
+        "id": "V69",
+        "task": "G24",
+        "scenario": "项目开发者申请授予组织财务角色",
+        "expected": "拒绝并留下脱敏记录"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g24/..."
+  },
+  {
+    "id": "G25",
+    "title": "项目密钥与即时撤销",
+    "deps": [
+      "G24"
+    ],
+    "scope": "internal/iam/apikey、internal/auth/projectkey、internal/console/keys、test/phase2/g25",
+    "plan": [
+      "实现服务主体绑定、单次展示、前缀检索、摘要验证、来源限制、模型与操作白名单、有效期、预算和轮换重叠期",
+      "保留一期 Key 的归属和冲突指针，明确沙箱与生产边界。重放创建只返元数据，丢失明文需重签发",
+      "发布撤销事件和版本号，敏感新请求必须校验当前授权；处理长连接失效与在途账务清理，给出撤销传播实测"
+    ],
+    "cases": [
+      {
+        "id": "V70",
+        "task": "G25",
+        "scenario": "创建接口超时重放及导出列表",
+        "expected": "不再次返回明文，日志与追踪无密钥"
+      },
+      {
+        "id": "V71",
+        "task": "G25",
+        "scenario": "节点丢失撤销事件",
+        "expected": "超过撤销 SLO 不再授权，过期快照安全拒绝"
+      },
+      {
+        "id": "V72",
+        "task": "G25",
+        "scenario": "轮换后同主体重放同一业务键",
+        "expected": "不重新出站且旧 Key 到期失效"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g25/..."
+  },
+  {
+    "id": "G26",
+    "title": "独立门户、登录和个人中心",
+    "deps": [
+      "G23"
+    ],
+    "scope": "web/portal、web/console/src/account、web/console/src/shell、web/ui、web/package.json、web/package-lock.json、web/tsconfig.json、web/console/package.json、web/console/index.html、web/console/src/main.tsx、test/phase2/g26",
+    "plan": [
+      "搭建 React + TypeScript、npm workspace、共享设计规范、可注册路由和隔离浏览器测试。建立官网、产品能力、模型与价格入口、状态、帮助与服务条款页面 为自愿公开的项目增加独立介绍页、字段白名单、预览、发布与撤回，默认私有，不展示内部项目 ID、余额或密钥。",
+      "完成注册登录、资料管理、MFA、会话清单、退出、账户注销及联系偏好。受保护内容不可由公共缓存返回",
+      "为组织切换、空态、无权限、加载、弱网、移动端及键盘操作编写浏览器测试，配置 workspace 的 test、build 与 e2e 命令"
+    ],
+    "cases": [
+      {
+        "id": "V73",
+        "task": "G26",
+        "scenario": "登录后退回公共页面",
+        "expected": "敏感内容不进入共享缓存"
+      },
+      {
+        "id": "V74",
+        "task": "G26",
+        "scenario": "会话过期时提交敏感变更",
+        "expected": "重新验证后显式确认，无静默重复提交"
+      },
+      {
+        "id": "V75",
+        "task": "G26",
+        "scenario": "窄屏与键盘独立操作",
+        "expected": "可完成注册登录和资料修改，错误提示可聚焦"
+      }
+    ],
+    "cmd": "npm --prefix web run build\nnpm --prefix web run e2e -- g26\ngo test -v -count=1 -race ./test/phase2/g26/..."
+  },
+  {
+    "id": "G27",
+    "title": "项目独立工作台、成员及 Key 管理",
+    "deps": [
+      "G25",
+      "G26"
+    ],
+    "scope": "web/console/src/projects、web/console/src/keys、web/console/src/members、test/phase2/g27",
+    "plan": [
+      "组织项目列表和稳定的项目独立 URL，提供总览、环境、预算、服务身份、成员、审计、安全设置与归档入口 项目负责人控制公开页的发布，撤回时清理公共缓存；检查外租户深链接与响应乱序。",
+      "完成项目邀请、移除、角色变更、创建限权 Key、轮换重叠、吊销及一次性复制。脱敏无障碍提示并禁止持久化密钥",
+      "切换组织清空旧缓存、事件订阅和抽屉；先联通真实权限接口，后续统计未接时显示待开通"
+    ],
+    "cases": [
+      {
+        "id": "V76",
+        "task": "G27",
+        "scenario": "项目 A 请求延迟返回后已切换 B",
+        "expected": "页面与导出无 A 数据"
+      },
+      {
+        "id": "V77",
+        "task": "G27",
+        "scenario": "财务用户直接访问密钥操作页",
+        "expected": "无可执行入口且服务端拒绝写入"
+      },
+      {
+        "id": "V78",
+        "task": "G27",
+        "scenario": "复制失败后刷新创建页",
+        "expected": "无明文残留，可在确认后轮换"
+      }
+    ],
+    "cmd": "npm --prefix web run e2e -- g27\ngo test -v -count=1 -race ./test/phase2/g27/..."
+  },
+  {
+    "id": "G28",
+    "title": "商品目录、价目版本与单次报价",
+    "deps": [
+      "G24",
+      "G26"
+    ],
+    "scope": "internal/catalog、internal/retail/pricing、web/portal/src/catalog、web/console/src/estimate、test/phase2/g28",
+    "plan": [
+      "分开固定模型版本、公共别名、部署、商品、合同及价目。定义输入输出、缓存、固定费、舍入和税费展示",
+      "建立服务端报价、固定版本与到期校验。试用、套餐、按量、合同价互斥优先级写入报价快照，显示预计费用和最高额",
+      "模型详情展示能力、区域、限制及价格。价目双人发布、定时生效、回滚与变更历史，禁止客户端指定成本价"
+    ],
+    "cases": [
+      {
+        "id": "V79",
+        "task": "G28",
+        "scenario": "每百万输入20元输出60元，1000入200出",
+        "expected": "不含其他费时 32000000 CNY nanos"
+      },
+      {
+        "id": "V80",
+        "task": "G28",
+        "scenario": "报价到期或新价生效",
+        "expected": "不得悄悄提高已承诺的价格上限"
+      },
+      {
+        "id": "V81",
+        "task": "G28",
+        "scenario": "未知计价维度、超大 Token 和负数",
+        "expected": "拒绝无上界请求，运算不溢出"
+      }
+    ],
+    "cmd": "npm --prefix web run e2e -- g28\ngo test -v -count=1 -race ./test/phase2/g28/..."
+  },
+  {
+    "id": "G29",
+    "title": "客户账、权益批次及并发预占",
+    "deps": [
+      "G28"
+    ],
+    "scope": "internal/retail/ledger、internal/retail/entitlement、internal/retail/archive、test/phase2/g29",
+    "plan": [
+      "按租户、币种和购买批次记录预付、赠送、已用、待核、退款冻结和企业授信。分录追加，借贷按同币种配平",
+      "同一 request 一次客户冻结，记录分摊批次；account、项目和 Key 限额按固定锁序校验。月界时不清空旧持有",
+      "实现结算、释放、补证、冲正和超时差异工单。仅使用已验证免费事实释放，按有效合约约束客户最高扣款"
+    ],
+    "cases": [
+      {
+        "id": "V82",
+        "task": "G29",
+        "scenario": "余额12元同时两次预占8元",
+        "expected": "仅一次成功，余额与所有分录一致"
+      },
+      {
+        "id": "V83",
+        "task": "G29",
+        "scenario": "赠金到期时仍有待核费用",
+        "expected": "保留原批次归属，不能形成可提现余额"
+      },
+      {
+        "id": "V84",
+        "task": "G29",
+        "scenario": "重复结算和乱序冲正",
+        "expected": "同版本去重，差额可重算，跨币种不抵消"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g29/..."
+  },
+  {
+    "id": "G30",
+    "title": "接入客户账与供应商成本账",
+    "deps": [
+      "G25",
+      "G29"
+    ],
+    "scope": "internal/engine、internal/store、internal/recovery、internal/app/phase2/billing.go、internal/retail/bridge、test/phase2/g30",
+    "plan": [
+      "对既有引擎增加显式商业开关。按 request 冻结 CNY 零售价，按 attempt 冻结 USD 成本，首发准入在同一短事务，沿用一期锁序和授权",
+      "只有引擎可依据可信未执行免费证据发起受限切换。保留未知、取消、断流、最终交付和补差的独立证据链",
+      "接入跨账核验，按 request、attempt、供应商回执重算。存量客户先做只读影子比对，不能回溯扣款"
+    ],
+    "cases": [
+      {
+        "id": "V85",
+        "task": "G30",
+        "scenario": "首个尝试确证未发，第二次成功",
+        "expected": "两次尝试各自有凭证，客户账只收一次"
+      },
+      {
+        "id": "V86",
+        "task": "G30",
+        "scenario": "旧失败回执晚到且供应商实际返回结果",
+        "expected": "不误解冻，正常结算与修订仍能完成"
+      },
+      {
+        "id": "V87",
+        "task": "G30",
+        "scenario": "客户预占已写时上游预算失败或提交不明",
+        "expected": "回滚或查主库恢复，禁止猜测后发包"
+      }
+    ],
+    "cmd": "make test-ledger\nmake test-recovery\ngo test -v -count=1 -race ./test/phase2/g30/..."
+  },
+  {
+    "id": "G31",
+    "title": "开放文档与在线调试台",
+    "deps": [
+      "G27",
+      "G30"
+    ],
+    "scope": "web/developers、internal/console/playground、docs/public、test/phase2/g31",
+    "plan": [
+      "以契约生成接口参考、快速入门、错误排查、版本日志和可复制示例，公开区和登录态调试区隔离",
+      "支持当前项目短期试用凭证和用户自行临时输入网关 Key，限制浏览器作用域，拒绝任意出站地址。示例始终使用环境变量",
+      "调试前展示环境、最高费用并确认；请求完成展示首字、Token、费用、request_id 和排障入口。明确沙箱不会发生产调用"
+    ],
+    "cases": [
+      {
+        "id": "V88",
+        "task": "G31",
+        "scenario": "刷新、复制示例、错误上报",
+        "expected": "不携带真实 Key 或请求正文"
+      },
+      {
+        "id": "V89",
+        "task": "G31",
+        "scenario": "连续点击或弱网导致重放",
+        "expected": "同一逻辑操作只记一次费用"
+      },
+      {
+        "id": "V90",
+        "task": "G31",
+        "scenario": "从文档切换组织再运行",
+        "expected": "清空旧凭证，服务端复核身份与报价"
+      }
+    ],
+    "cmd": "npm --prefix web run e2e -- g31\ngo test -v -count=1 -race ./test/phase2/g31/..."
+  },
+  {
+    "id": "G32",
+    "title": "Go、Python、TypeScript SDK",
+    "deps": [
+      "G30"
+    ],
+    "scope": "sdk/go、sdk/python、sdk/typescript、docs/sdk、test/phase2/g32",
+    "plan": [
+      "基于固定契约扩展一期 Go 客户端，增加 Python 与 TypeScript。暴露请求标识、取消、请求查询、幂等键、限时和结构化错误",
+      "关闭写入后的隐式模型请求重试。SSE 支持跨帧 UTF-8 与异常结束，未知执行只查状态。发布三端一致性向量",
+      "做本地包安装与样例测试，不发布公共包。说明标准客户端兼容子集和显式幂等头要求"
+    ],
+    "cases": [
+      {
+        "id": "V91",
+        "task": "G32",
+        "scenario": "409 原请求指针与 429 提示",
+        "expected": "三端返回可诊断信息，无第二次实际发送"
+      },
+      {
+        "id": "V92",
+        "task": "G32",
+        "scenario": "半帧 EOF、取消、紧随 usage 的错误",
+        "expected": "三端不宣告成功，回收响应体"
+      },
+      {
+        "id": "V93",
+        "task": "G32",
+        "scenario": "三端相同样例",
+        "expected": "请求字段与请求状态一致，包内无凭据"
+      }
+    ],
+    "cmd": "go test -race ./sdk/go/...\npython3 -m unittest discover -s sdk/python/tests -v\nnpm --prefix sdk/typescript test\ngo test -v -count=1 -race ./test/phase2/g32/..."
+  },
+  {
+    "id": "G33",
+    "title": "命令行工具 lai",
+    "deps": [
+      "G32"
+    ],
+    "scope": "cmd/lai、internal/cli、docs/cli、test/phase2/g33",
+    "plan": [
+      "复用 Go SDK，提供 login、logout、profile、models、chat、request get 及诊断命令。交互走浏览器授权或受支持的设备授权，CI 从受保护环境读取 Key",
+      "把身份放系统钥匙串，配置只存引用。非交互输出可解析 JSON，区分错误码，日志写 stderr",
+      "Ctrl+C 取消流并保留 request_id。环境和当前项目可检查，生产调用需明确上下文"
+    ],
+    "cases": [
+      {
+        "id": "V94",
+        "task": "G33",
+        "scenario": "在 CI 无终端启动且凭据缺失",
+        "expected": "非零退出，不等待浏览器或读入明文"
+      },
+      {
+        "id": "V95",
+        "task": "G33",
+        "scenario": "流中断后重新查询",
+        "expected": "返回原 ID 状态，不会再次调用"
+      },
+      {
+        "id": "V96",
+        "task": "G33",
+        "scenario": "切换配置和退出",
+        "expected": "系统凭据按账户隔离，历史与调试输出脱敏"
+      }
+    ],
+    "cmd": "go test -race ./cmd/lai/... ./internal/cli/...\ngo test -v -count=1 -race ./test/phase2/g33/..."
+  },
+  {
+    "id": "G34",
+    "title": "MCP 服务与本地桥接",
+    "deps": [
+      "G33"
+    ],
+    "scope": "internal/mcp、cmd/lai/mcp、internal/app/phase2/mcp.go、docs/mcp、test/phase2/g34",
+    "plan": [
+      "实现本地 stdio 桥接与远程 /mcp Streamable HTTP。按锁定的 2026-07-28 规范处理 server/discover、逐请求版本与能力，旧版 2025-11-25 握手独立验证",
+      "远程使用 OAuth、受保护资源元数据、受众和 scope 校验。仅开放模型目录、试算、查单和显式授权的生成，禁止支付与新建密钥",
+      "计费工具要求服务端绑定用户确认、报价上限和唯一操作号。JSON-RPC id 与业务幂等分离；不将令牌透传上游"
+    ],
+    "cases": [
+      {
+        "id": "V97",
+        "task": "G34",
+        "scenario": "旧客户端与新版探测分别运行",
+        "expected": "版本行为符合所选协议且不串会话"
+      },
+      {
+        "id": "V98",
+        "task": "G34",
+        "scenario": "只读工具权限尝试付费生成或指定其他租户",
+        "expected": "拒绝且无上游请求"
+      },
+      {
+        "id": "V99",
+        "task": "G34",
+        "scenario": "同一确认重复调用",
+        "expected": "最多一笔消费，过期或变参确认无效"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g34/..."
+  },
+  {
+    "id": "G35",
+    "title": "WebSocket 文本调用与流控",
+    "deps": [
+      "G30"
+    ],
+    "scope": "internal/ws、internal/app/phase2/ws.go、docs/ws、test/phase2/g35",
+    "plan": [
+      "新增 /gw/v1/ws，服务端 Bearer 或浏览器 Origin 校验与一次性短票。绑定项目并逐消息鉴权，禁长期密钥入 URL",
+      "按帧版本定义创建、取消、内容、usage、错误和终点。连接写入串行，每请求单独幂等、授权与预算，限制并发与缓冲",
+      "处理慢读、断线、Key 吊销、排空与查询。复用引擎和取消语义，明确本期为文本请求多路复用"
+    ],
+    "cases": [
+      {
+        "id": "V100",
+        "task": "G35",
+        "scenario": "同连接两路流取消一路",
+        "expected": "兄弟流正常结束，费用分别结算"
+      },
+      {
+        "id": "V101",
+        "task": "G35",
+        "scenario": "断线重连后重复操作",
+        "expected": "只查原状态，无二次发送或重复成功帧"
+      },
+      {
+        "id": "V102",
+        "task": "G35",
+        "scenario": "票据重放、撤销后发新请求、超限帧",
+        "expected": "及时拒绝，回收配额与协程"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g35/..."
+  },
+  {
+    "id": "G36",
+    "title": "订单与收款回调框架",
+    "deps": [
+      "G29"
+    ],
+    "scope": "internal/payments/core、internal/payments/inbox、internal/console/orders、internal/app/phase2/payments.go、test/phase2/g36",
+    "plan": [
+      "设计一张订单多次支付尝试。服务端锁定签约主体、用户、商品、金额、币种和渠道，转换最小货币单位时做精度检查",
+      "回调先按渠道验签和校验归属，持久化 inbox 后按协议应答。查单与回调共用状态机，事件唯一键、支付事实唯一键、履约唯一键分离",
+      "在短事务内写真实入款、权益批次和 outbox，处理迟到成功、多收暂挂、超时关单和安全补偿"
+    ],
+    "cases": [
+      {
+        "id": "V103",
+        "task": "G36",
+        "scenario": "相同回调并发100次并同时主动查单",
+        "expected": "只有一次入款和权益发放"
+      },
+      {
+        "id": "V104",
+        "task": "G36",
+        "scenario": "同一订单两次真实支付成功",
+        "expected": "两笔入款，一次履约，另一笔进入退款差异队列"
+      },
+      {
+        "id": "V105",
+        "task": "G36",
+        "scenario": "仅前端成功跳转或签名有效但商户金额不符",
+        "expected": "不发权益，异常可定位"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g36/..."
+  },
+  {
+    "id": "G37",
+    "title": "支付宝收款与退款适配",
+    "deps": [
+      "G36"
+    ],
+    "scope": "internal/payments/alipay、internal/app/phase2/alipay.go、docs/payments/alipay、test/phase2/g37",
+    "plan": [
+      "核实商户主体和服务类目获批范围，实现电脑网站支付及获批的手机网站支付。使用独立渠道请求号和服务端返回地址",
+      "按官方规则完成通知验签、应用与卖家校验、金额精确转换、查询、关单、退款、退款查询和账单下载",
+      "签名材料只存安全引用。单元向量与已授权沙箱分列，不把模拟成功记成商户可用"
+    ],
+    "cases": [
+      {
+        "id": "V106",
+        "task": "G37",
+        "scenario": "重复异步通知和用户先返回",
+        "expected": "确认真实成功后仅发一次权益"
+      },
+      {
+        "id": "V107",
+        "task": "G37",
+        "scenario": "错误 app_id、商户或金额小数位",
+        "expected": "拒绝入账并记录异常"
+      },
+      {
+        "id": "V108",
+        "task": "G37",
+        "scenario": "退款应答丢失",
+        "expected": "先按原退款标识查证，避免新建重复退款"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g37/..."
+  },
+  {
+    "id": "G38",
+    "title": "微信支付 API v3 适配",
+    "deps": [
+      "G36"
+    ],
+    "scope": "internal/payments/wechat、internal/app/phase2/wechat.go、docs/payments/wechat、test/phase2/g38",
+    "plan": [
+      "接入 Native 下单和二维码状态，移动环境按已获批产品区分 H5 与 JSAPI。绑定 appid、mchid、商户订单和币种",
+      "使用官方验证流程验签解密回调，支持渠道公钥或平台证书更新、主动查单、关单、原路退款和交易资金账单",
+      "测试向量用隔离密钥。处理二维码过期、通知乱序、退款受理后失败，不依赖浏览器截图判成功"
+    ],
+    "cases": [
+      {
+        "id": "V109",
+        "task": "G38",
+        "scenario": "二维码过期后原单迟到成功",
+        "expected": "保留支付事实并按履约或差异策略处理"
+      },
+      {
+        "id": "V110",
+        "task": "G38",
+        "scenario": "未知验签材料或金额不符",
+        "expected": "不解锁权益并告警，安全更新后可补查"
+      },
+      {
+        "id": "V111",
+        "task": "G38",
+        "scenario": "同一退款请求超时",
+        "expected": "使用原退款号查询，待确认期间不重复退款"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g38/..."
+  },
+  {
+    "id": "G39",
+    "title": "信用卡托管收银与争议接入",
+    "deps": [
+      "G36"
+    ],
+    "scope": "internal/payments/card、internal/app/phase2/card.go、docs/payments/card、test/phase2/g39",
+    "plan": [
+      "按签约主体、目标市场、币种与许可选择已获准的银联收单或国际卡渠道。未核准时仅做测试模式并明确阻塞",
+      "使用托管收银和服务端订单，接入 3DS、异步成功、失败、退款、拒付、争议证据和出款核对，区分授权、扣款与到账",
+      "不经自有后端收集或存储 PAN 和 CVC。回调按渠道要求基于原文验签，支付对象与订单归属、金额和币种一致才可履约"
+    ],
+    "cases": [
+      {
+        "id": "V112",
+        "task": "G39",
+        "scenario": "验证挑战未完成或支付处理中",
+        "expected": "不得提前发权益"
+      },
+      {
+        "id": "V113",
+        "task": "G39",
+        "scenario": "支付成功和退款回调乱序",
+        "expected": "查渠道状态后收敛，重复事件无二次履约"
+      },
+      {
+        "id": "V114",
+        "task": "G39",
+        "scenario": "拒付到达时用户已消费",
+        "expected": "分离争议、风险敞口和已用成本，不抹掉原记录"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g39/..."
+  },
+  {
+    "id": "G40",
+    "title": "退款、拒付、对账与开票",
+    "deps": [
+      "G30",
+      "G37",
+      "G38",
+      "G39"
+    ],
+    "scope": "internal/payments/reconcile、internal/payments/refunds、internal/retail/invoice、internal/ops/finance、cmd/worker/phase2finance.go、test/phase2/g40",
+    "plan": [
+      "退款先锁同一购买批次的可退已付权益，扣除已用、待核与在途退款，排除赠送额度；退款结果不明保持冻结",
+      "按日核对订单与支付、支付与银行净到账、权益与客户消费、供应商执行与成本。区分手续费、汇差和跨日到账，差异工单双人复核",
+      "按主体、币种及税务政策生成对账单、发票申请和冲红关联。处理拒付及申诉结果，保存账单原始摘要与追溯链"
+    ],
+    "cases": [
+      {
+        "id": "V115",
+        "task": "G40",
+        "scenario": "退款争抢同一批次可用额度",
+        "expected": "不可同时消费或超退，失败仅归还一次"
+      },
+      {
+        "id": "V116",
+        "task": "G40",
+        "scenario": "内部对账无差异但供应商有已执行正费用",
+        "expected": "独立跨账核查告警，不自动销账"
+      },
+      {
+        "id": "V117",
+        "task": "G40",
+        "scenario": "一笔跨日到账附手续费及部分退款",
+        "expected": "净额重算一致，开票及冲红可追溯"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g40/..."
+  },
+  {
+    "id": "G41",
+    "title": "财务前台和独立运营后台",
+    "deps": [
+      "G27",
+      "G40"
+    ],
+    "scope": "web/console/src/billing、web/ops、internal/ops/admin、internal/console/billing、test/phase2/g41",
+    "plan": [
+      "实现客户订单、结算、服务包、账单下载、发票、退款进度与欠费通知，明确已付、赠送、冻结与可用值",
+      "运营端独立域和会话，提供用户、租户、渠道、商品、风控、争议和异常队列。关键改价、退款与调账强验证、双人复核、审计留痕",
+      "从订单或 request_id 跳转各自授权可见的追踪。导出按当前权限复核，受控下载、避免表格公式注入"
+    ],
+    "cases": [
+      {
+        "id": "V118",
+        "task": "G41",
+        "scenario": "客户从控制台访问运营接口",
+        "expected": "禁止跨域提权，不显示采购价"
+      },
+      {
+        "id": "V119",
+        "task": "G41",
+        "scenario": "退款发起者尝试审批自己的操作",
+        "expected": "拒绝并记录审核轨迹"
+      },
+      {
+        "id": "V120",
+        "task": "G41",
+        "scenario": "导出期间撤销财务角色",
+        "expected": "生成或下载阶段复查后拒绝"
+      }
+    ],
+    "cmd": "npm --prefix web run e2e -- g41\ngo test -v -count=1 -race ./test/phase2/g41/..."
+  },
+  {
+    "id": "G42",
+    "title": "模拟渠道目录与健康指标",
+    "deps": [
+      "G30"
+    ],
+    "scope": "internal/provider/simulated、internal/channel、internal/config/simulated、internal/app/phase2/channel.go、internal/ops/channel、docs/operations/simulated、test/phase2/g42",
+    "plan": [
+      "保留 G12 test-only 回环约束。生成两组可控模拟渠道，包含区域、版本、合成价目、虚拟配额、服务等级、能力与隔离开关",
+      "接线 G30 双账，固定模拟输入、输出、缓存、阶梯、最低费、汇率口径与成本上界。禁止外域访问、透传真实凭证与隐式二次发送",
+      "采集模拟部署 TTFT、吞吐、在途、拒绝率、错误、冷却与样本量，绑定合成数据来源与时钟，支持可重放序列"
+    ],
+    "cases": [
+      {
+        "id": "V121",
+        "task": "G42",
+        "scenario": "回环测试配置误置生产或提交非回环地址",
+        "expected": "启动或发布拒绝，不放宽已有测试边界"
+      },
+      {
+        "id": "V122",
+        "task": "G42",
+        "scenario": "模拟价目含遗漏计价项或部署失效",
+        "expected": "禁止进入候选集，客户资金无误扣"
+      },
+      {
+        "id": "V123",
+        "task": "G42",
+        "scenario": "模拟完整调用、失败及补差",
+        "expected": "通过 G30 对账，记录与数据源均明确标注模拟"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g42/..."
+  },
+  {
+    "id": "G43",
+    "title": "指标优先与可解释渠道路由",
+    "deps": [
+      "G42"
+    ],
+    "scope": "internal/routing/metrics、internal/routing/policy、internal/ops/routepreview、web/ops/src/routing、test/phase2/g43",
+    "plan": [
+      "先按合同资格、版本、地域、留存、能力、余额、明示偏好和健康硬过滤，再做 latency、throughput、balanced、economy、contract 排序",
+      "按部署、地域、任务及长度桶取首正文延时和成功率，处理冷启动、长尾、缺样、预热缓存和熔断。相同得分稳定打散",
+      "版本化记录候选拒因、选中理由和策略快照，按角色脱敏解释。静态策略和熔断可独立回退"
+    ],
+    "cases": [
+      {
+        "id": "V124",
+        "task": "G43",
+        "scenario": "便宜部署违反地域或版本",
+        "expected": "永不选中，用户可见安全拒因"
+      },
+      {
+        "id": "V125",
+        "task": "G43",
+        "scenario": "同一模型早到角色帧、延迟正文",
+        "expected": "按首个可交付内容测 TTFT"
+      },
+      {
+        "id": "V126",
+        "task": "G43",
+        "scenario": "样本稀少或指标过期",
+        "expected": "使用保守先验与静态回退，不绕过合同"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g43/..."
+  },
+  {
+    "id": "G44",
+    "title": "合成数据约束与贡献规划",
+    "deps": [
+      "G43"
+    ],
+    "scope": "optimization/phase2、internal/routing/plancheck、docs/routing/optimizer、test/phase2/g44",
+    "plan": [
+      "用配套 planner 算例作交叉验证，输入按桶需求、净收入、全尝试成本、预计退款与容量。硬性满足资格、最低服务、SLO、预算、RPM、TPM 和并发资源约束",
+      "求解预期贡献最大化，先验证连续解再验证整数或带余量分配，比较可行静态基线。禁止直接平均 p95，关注超标概率和不确定性",
+      "输出版本、生效期、适用范围、分配量、影子价格、约束余量及无解原因。规划服务不运行在请求同步路径"
+    ],
+    "cases": [
+      {
+        "id": "V127",
+        "task": "G44",
+        "scenario": "配套每分钟1000请求基准",
+        "expected": "A 获交互200及批量400，B 获交互400，预计贡献11元"
+      },
+      {
+        "id": "V128",
+        "task": "G44",
+        "scenario": "缩紧交互超标率至3%",
+        "expected": "整数解 A 最多承接109次交互，复核全部限制"
+      },
+      {
+        "id": "V129",
+        "task": "G44",
+        "scenario": "容量不足或输入异常",
+        "expected": "返回明确无解或拒绝，不发布违规策略"
+      }
+    ],
+    "cmd": "python3 -m unittest discover -s optimization/phase2 -v\ngo test -v -count=1 -race ./test/phase2/g44/..."
+  },
+  {
+    "id": "G45",
+    "title": "在线计划分配与影子试验",
+    "deps": [
+      "G44"
+    ],
+    "scope": "internal/routing/allocation、internal/app/phase2/route.go、internal/ops/experiments、web/ops/src/experiments、test/phase2/g45",
+    "plan": [
+      "校验计划签名、资格版本、过期时间与余量，按桶和部署向副本分配短周期配额，防止各节点独享全局容量",
+      "逐请求重新校验资格、实时并发、预算和剩余时间。影子模式仅记录本来会选谁，不发送第二份请求。受限探索使用独立授权流量",
+      "比较模拟服务覆盖率、贡献、合成反馈和分层质量，隔离共享容量干扰。只在回环模拟租户中验证灰度逻辑，设快速回退与禁止新准入开关"
+    ],
+    "cases": [
+      {
+        "id": "V130",
+        "task": "G45",
+        "scenario": "两个副本同时争抢最后容量",
+        "expected": "总授权不超限，租约未知时保守处理"
+      },
+      {
+        "id": "V131",
+        "task": "G45",
+        "scenario": "计划过期或熔断状态变化",
+        "expected": "合规静态回退或拒绝，绝不选中被禁部署"
+      },
+      {
+        "id": "V132",
+        "task": "G45",
+        "scenario": "影子对照与回环模拟请求同时运行",
+        "expected": "供应商实际调用次数不增加，未选方案收益仅标估算"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g45/..."
+  },
+  {
+    "id": "G46",
+    "title": "授权 auto 选模与质量评估",
+    "deps": [
+      "G45"
+    ],
+    "scope": "internal/routing/auto、internal/ops/evaluation、web/console/src/modelpolicy、bench/quality、test/phase2/g46",
+    "plan": [
+      "固定模型保持原版本，auto 必须有项目授权和客户显式选择，在获批模型池里按能力、价格上限和质量证书决策",
+      "按客服、代码、中文、多步、长上下文构建脱敏或授权离线集，区分任务质量门槛、延时和样本偏差。变更部署后证书失效",
+      "展示实际模型和允许范围。禁止默默换模、发送原文给外部分类器、并行付费探测或重复执行工具"
+    ],
+    "cases": [
+      {
+        "id": "V133",
+        "task": "G46",
+        "scenario": "Key 只允许固定模型而请求 auto",
+        "expected": "拒绝，不跨模型降级"
+      },
+      {
+        "id": "V134",
+        "task": "G46",
+        "scenario": "低价模型质量证书过期或工具不等价",
+        "expected": "退出候选，遵守原消费上限"
+      },
+      {
+        "id": "V135",
+        "task": "G46",
+        "scenario": "试验整体质量上升但关键分桶跌破约定",
+        "expected": "该分桶停用，退回已验收固定策略"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g46/..."
+  },
+  {
+    "id": "G47",
+    "title": "确定性安全与故障回归",
+    "deps": [
+      "G31",
+      "G32",
+      "G33",
+      "G34",
+      "G35",
+      "G41",
+      "G46"
+    ],
+    "scope": "test/phase2/faults、docs/runbooks/phase2、tools/phase2、test/phase2/g47",
+    "plan": [
+      "复用一期可控回环上游与隔离 PG，验证 H2、H3、WS、API、SDK、CLI、MCP 与三类支付的信任边界。用同步屏障、固定种子和可控时钟复现故障",
+      "覆盖授权撤销传播、跨租户查询、部分写、PG 提交不明、outbox 重放、回调乱序、证书轮换和策略回退",
+      "保存每个场景的触发点、故障、断言、恢复步骤和核账证据。无真实模型调用、无容量或长稳验收"
+    ],
+    "cases": [
+      {
+        "id": "V136",
+        "task": "G47",
+        "scenario": "同连接两个流中一路慢读被取消",
+        "expected": "另一流继续，取消流停止并释放资源"
+      },
+      {
+        "id": "V137",
+        "task": "G47",
+        "scenario": "写入结果不明并遇到重复请求",
+        "expected": "不重复执行、收费或发权益"
+      },
+      {
+        "id": "V138",
+        "task": "G47",
+        "scenario": "旧版本回退同时仍有支付通知",
+        "expected": "保留接收与补账能力，无账务断点"
+      }
+    ],
+    "cmd": "go test -v -count=1 -race ./test/phase2/g47/..."
+  },
+  {
+    "id": "G48",
+    "title": "独立联合功能与支付测试验收",
+    "deps": [
+      "G47"
+    ],
+    "scope": "仅本卡报告",
+    "plan": [
+      "只读核对所有 G21–G47 工程证据、独立评审和同一集成版本。只判定模拟供应商下功能和支付测试，保持原生产决策不变",
+      "按入口、角色、项目、模型和支付渠道输出准入矩阵。独立区分支付适配代码、签名模拟、获准沙箱或官方测试模式、未验证及生产未核准",
+      "逐项核验功能和账务回退。缺渠道测试条件只判对应项待证，不伪造沙箱通过。商户资质和真实收单开通不作为本轮代码功能的必要条件"
+    ],
+    "cases": [
+      {
+        "id": "V139",
+        "task": "G48",
+        "scenario": "五端请求及三类支付核验",
+        "expected": "模型仅回环，支付模拟和渠道测试分栏，生产列不在范围"
+      },
+      {
+        "id": "V140",
+        "task": "G48",
+        "scenario": "任一资金风险、隔离失败或已授权测试出现错误",
+        "expected": "对应功能 BLOCK 并列最小修复清单"
+      },
+      {
+        "id": "V141",
+        "task": "G48",
+        "scenario": "功能证据齐备",
+        "expected": "仅提交二期功能验收建议，缺支付沙箱证据单列 NEED_EVIDENCE，不改生产开关"
+      }
+    ],
+    "cmd": "go test -v -race -count=1 ./test/phase2/..."
+  }
+]

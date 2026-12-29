@@ -1,0 +1,454 @@
+openapi: 3.1.0
+info:
+  title: L-AI Gateway 商业化增量接口
+  version: 2.0.0-draft.1
+  description: |
+    G22 评审草案。须与一期真实发布契约比对，只列关键新增操作。
+    project_id 等路径参数只定位资源，授权依据来自服务端身份。
+    客户侧 CNY 纳元与订单分使用十进制整数字符串。所有响应携带 X-Request-Id。
+    控制面写操作和报价使用 Idempotency-Key。支付通知使用渠道事件和业务键去重。
+    响应中的秘密必须设置 Cache-Control no-store 并关闭采样、正文日志与代理缓存。
+servers:
+  - url: https://api.example.com
+security:
+  - GatewayKey: []
+paths:
+  /v1/models:
+    get:
+      operationId: listEntitledModels
+      summary: 只返回当前项目与凭据允许的模型
+      x-permission: models.read
+      responses:
+        '200':
+          description: 只返回服务商品和能力，不列采购账户
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [object, data]
+                properties:
+                  object: {type: string, const: list}
+                  data: {type: array, items: {$ref: '#/components/schemas/Model'}}
+        default: {$ref: '#/components/responses/Error'}
+  /gw/v1/quotes:
+    post:
+      operationId: estimateRetailCost
+      summary: 不调用上游、不冻结资金，试算指定 Token 假设下的费用
+      description: |
+        客户提交的 Token 数仅用于试算。真实请求使用服务端可信计数和价目版本预占。
+        试算结果不构成支付凭证、发送授权或锁价承诺。
+      x-permission: quotes.read
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/QuoteInput'}
+            example: {model: chat-standard, prompt_tokens: 1000, max_completion_tokens: 500}
+      responses:
+        '200':
+          description: 按输入每百万 20 元、输出每百万 60 元的合成价目计算
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Quote'}
+              example: {model: chat-standard, currency: CNY, estimated_max_nanos: '50000000', price_version: sample-v1}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/me:
+    get:
+      operationId: getCurrentUser
+      security: [{ConsoleSession: []}]
+      summary: 获取个人信息及可切换的组织
+      responses:
+        '200':
+          description: 用户及有效成员关系
+          headers:
+            ETag: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user_id, display_name, memberships]
+                properties:
+                  user_id: {$ref: '#/components/schemas/Id'}
+                  display_name: {type: string}
+                  memberships: {type: array, items: {$ref: '#/components/schemas/Membership'}}
+        default: {$ref: '#/components/responses/Error'}
+    patch:
+      operationId: changeOwnProfile
+      summary: 只改本人展示信息，敏感身份资料走独立验证
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [display_name]
+              properties:
+                display_name: {type: string, minLength: 1, maxLength: 64}
+      responses:
+        '204': {description: 本人资料已更新}
+        '412': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/tenants/{tenant_id}/projects:
+    parameters:
+      - {name: tenant_id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    post:
+      operationId: createTenantProject
+      summary: 在明确授权的组织内新建项目
+      x-permission: projects.create
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, environment]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 80}
+                environment: {type: string, enum: [sandbox, production]}
+      responses:
+        '201':
+          description: 已绑定当前组织的项目
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Project'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/projects/{project_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    get:
+      operationId: getProjectOverview
+      summary: 获取独立项目详情，跨租户或越权读取返回 404
+      x-permission: projects.read
+      security: [{ConsoleSession: []}]
+      responses:
+        '200':
+          description: 项目基础资料，费用与账单另行授权
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Project'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/projects/{project_id}/keys:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    get:
+      operationId: listProjectKeys
+      x-permission: keys.read
+      summary: 按游标分页，只返回脱敏凭据
+      security: [{ConsoleSession: []}]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string, maxLength: 512}}
+      responses:
+        '200':
+          description: 分页游标绑定身份、项目和查询条件
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/MaskedKey'}}
+                  next_cursor: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: issueProjectKey
+      x-permission: keys.create
+      summary: 创建绑定项目服务身份的新凭据，一次返回
+      description: 未通过服务端身份归属、限制与授权子集检查即拒绝。重放返回 409 与 key_id，首次明文遗失时弃用该凭据再轮换。
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IssueKey'}
+      responses:
+        '201':
+          description: 明文仅此一次
+          headers:
+            Cache-Control: {schema: {type: string, const: no-store}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [key, secret]
+                properties:
+                  key: {$ref: '#/components/schemas/MaskedKey'}
+                  secret: {type: string}
+        '409': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/projects/{project_id}/keys/{key_id}/revoke:
+    parameters:
+      - {$ref: '#/components/parameters/ProjectId'}
+      - {name: key_id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    post:
+      operationId: revokeProjectKey
+      x-permission: keys.revoke
+      summary: 禁用新准入并发布撤销版本
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '204': {description: 主库已撤销，按传播 SLA 失效。在途请求保留账务收尾}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/projects/{project_id}/ws-tickets:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    post:
+      operationId: createBrowserWsTicket
+      x-permission: chat.create
+      summary: 为浏览器签发限项目、调用范围、来源与有效期的一次性票
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      responses:
+        '201':
+          description: 绑定当前项目和会话，原子消费，过期后作废，重放不返回秘密
+          headers:
+            Cache-Control: {schema: {type: string, const: no-store}}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ticket, expires_at]
+                properties:
+                  ticket: {type: string}
+                  expires_at: {type: string, format: date-time}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/orders:
+    post:
+      operationId: createServiceOrder
+      x-permission: billing.purchase
+      summary: 按服务端生效商品版本创建订单，租户来自经校验的会话
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sku, offer_version]
+              properties:
+                sku: {type: string, minLength: 1}
+                offer_version: {type: string, minLength: 1}
+      responses:
+        '201':
+          description: 订单已按商户、币种、商品与金额锁定
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/orders/{order_id}:
+    parameters: [{$ref: '#/components/parameters/OrderId'}]
+    get:
+      operationId: getServiceOrder
+      x-permission: billing.read
+      summary: 查询收款与履约进度，页面跳转结果不得替代此接口
+      security: [{ConsoleSession: []}]
+      responses:
+        '200':
+          description: 当前有效状态
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        default: {$ref: '#/components/responses/Error'}
+  /console/v1/orders/{order_id}/payment-attempts:
+    parameters: [{$ref: '#/components/parameters/OrderId'}]
+    post:
+      operationId: startCheckout
+      x-permission: billing.purchase
+      summary: 创建一次支付尝试，由服务端选择审核通过的商户配置
+      security: [{ConsoleSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [channel]
+              properties:
+                channel: {$ref: '#/components/schemas/Channel'}
+      responses:
+        '201':
+          description: 微信 Native 使用 code_url，其他渠道返回经校验的托管收银或跳转地址
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [payment_attempt_id, action, target, expires_at]
+                properties:
+                  payment_attempt_id: {$ref: '#/components/schemas/Id'}
+                  action: {type: string, enum: [SHOW_QR, REDIRECT]}
+                  target: {type: string, format: uri}
+                  expires_at: {type: string, format: date-time}
+        default: {$ref: '#/components/responses/Error'}
+  /callbacks/v1/payments/{channel}/{merchant_ref}:
+    parameters:
+      - {name: channel, in: path, required: true, schema: {$ref: '#/components/schemas/Channel'}}
+      - {name: merchant_ref, in: path, required: true, schema: {type: string, pattern: '^[a-zA-Z0-9_-]{1,64}$'}}
+    post:
+      operationId: ingestPaymentNotice
+      security: []
+      x-verification: provider-native-signature-required
+      summary: 支付机构服务端通知入口
+      description: |
+        不使用网关 Key 或用户 cookie。必须按渠道原始协议验签，必要时解密。
+        路径只选配置，不产生信任。核验账户与交易事实，inbox 持久化成功才按渠道协议应答。
+        本接口无统一 JSON 请求形式。签名字段和确认正文由各适配器契约测试锁定。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+          application/x-www-form-urlencoded:
+            schema: {type: object, additionalProperties: {type: string}}
+      responses:
+        '200':
+          description: 支付宝成功为纯文本 success，卡渠道按签约协议
+          content:
+            text/plain: {schema: {type: string}}
+        '204': {description: 微信支付通知成功应答可使用此状态}
+        default: {description: 未持久化或校验失败，按渠道协议返回失败，不产生权益}
+  /ops/v1/routing-plans/{plan_id}/publish:
+    parameters:
+      - {name: plan_id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    post:
+      operationId: publishApprovedPlan
+      x-permission: routing.publish
+      summary: 经第二人审批，按目标版本原子发布，失效计划拒绝上线
+      security: [{OpsSession: [], Csrf: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {$ref: '#/components/parameters/IfMatch'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [approval_id, snapshot_digest]
+              additionalProperties: false
+              properties:
+                approval_id: {$ref: '#/components/schemas/Id'}
+                snapshot_digest: {type: string, minLength: 1}
+      responses:
+        '202': {description: 已进入灰度发布队列，数据面实际生效版本另查}
+        '412': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    GatewayKey: {type: http, scheme: bearer, description: 网关数据面 API Key，禁止用于管理接口}
+    ConsoleSession: {type: apiKey, in: cookie, name: __Host-lai-console}
+    OpsSession: {type: apiKey, in: cookie, name: __Host-lai-ops}
+    Csrf: {type: apiKey, in: header, name: X-CSRF-Token}
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._~-]+$'}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema: {type: string}
+    ProjectId: {name: project_id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    OrderId: {name: order_id, in: path, required: true, schema: {$ref: '#/components/schemas/Id'}}
+  responses:
+    Error:
+      description: |
+        400 格式错误，401 身份失效，403 无权操作，404 资源不可见，409 幂等或业务冲突，
+        412 并发版本冲突，422 模型不兼容，429 额度或限速，503 暂不可用。
+      headers:
+        X-Request-Id: {schema: {$ref: '#/components/schemas/Id'}}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, type, message, request_id]
+                properties:
+                  code: {type: string}
+                  type: {type: string}
+                  message: {type: string}
+                  request_id: {$ref: '#/components/schemas/Id'}
+                  key_id: {$ref: '#/components/schemas/Id'}
+  schemas:
+    Id: {type: string, format: uuid}
+    Nanos: {type: string, pattern: '^(0|[1-9][0-9]{0,18})$', description: 服务端再验证整数范围及业务上限}
+    Channel: {type: string, enum: [alipay, wechat, card]}
+    Model:
+      type: object
+      required: [id, object, capabilities]
+      properties:
+        id: {type: string}
+        object: {type: string, const: model}
+        capabilities: {type: array, items: {type: string}}
+    Membership:
+      type: object
+      required: [tenant_id, roles]
+      properties:
+        tenant_id: {$ref: '#/components/schemas/Id'}
+        roles: {type: array, items: {type: string}}
+    Project:
+      type: object
+      required: [project_id, name, environment]
+      properties:
+        project_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        environment: {type: string, enum: [sandbox, production]}
+    IssueKey:
+      type: object
+      additionalProperties: false
+      required: [name, service_account_id, scopes, models, expires_at, limit_nanos]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 80}
+        service_account_id: {$ref: '#/components/schemas/Id'}
+        scopes: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+        models: {type: array, minItems: 1, uniqueItems: true, items: {type: string}}
+        expires_at: {type: string, format: date-time}
+        limit_nanos: {$ref: '#/components/schemas/Nanos'}
+        ip_cidrs: {type: array, uniqueItems: true, items: {type: string}}
+    MaskedKey:
+      type: object
+      additionalProperties: false
+      required: [key_id, name, prefix, status]
+      properties:
+        key_id: {$ref: '#/components/schemas/Id'}
+        name: {type: string}
+        prefix: {type: string}
+        status: {type: string, enum: [ACTIVE, REVOKED, EXPIRED, DISABLED]}
+        last_used_at: {type: string, format: date-time}
+    QuoteInput:
+      type: object
+      additionalProperties: false
+      required: [model, prompt_tokens, max_completion_tokens]
+      properties:
+        model: {type: string, minLength: 1}
+        prompt_tokens: {type: integer, minimum: 0}
+        max_completion_tokens: {type: integer, minimum: 1}
+    Quote:
+      type: object
+      required: [model, currency, estimated_max_nanos, price_version]
+      properties:
+        model: {type: string}
+        currency: {type: string, const: CNY}
+        estimated_max_nanos: {$ref: '#/components/schemas/Nanos'}
+        price_version: {type: string}
+    Order:
+      type: object
+      required: [order_id, currency, amount_minor, payment_status, fulfillment_status]
+      properties:
+        order_id: {$ref: '#/components/schemas/Id'}
+        currency: {type: string, const: CNY}
+        amount_minor: {type: string, pattern: '^[1-9][0-9]{0,14}$'}
+        payment_status: {type: string, enum: [OPEN, PAID, CLOSED, EXCEPTION]}
+        fulfillment_status: {type: string, enum: [PENDING, GRANTED, HELD, REVERSED]}

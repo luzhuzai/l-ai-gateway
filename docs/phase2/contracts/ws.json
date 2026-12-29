@@ -1,0 +1,15 @@
+{
+  "url": "wss://api.example.com/gw/v1/ws",
+  "browser_auth": {"type":"auth","ticket":"SYNTHETIC_TICKET_DO_NOT_USE"},
+  "success": [
+    {"type":"request.create","client_request_id":"call-01","idempotency_key":"018f9c20-3333-7333-8333-333333333333","request":{"model":"chat-standard","messages":[{"role":"user","content":"请写一句项目摘要。"}],"max_completion_tokens":500,"stream":true}},
+    {"type":"response.accepted","client_request_id":"call-01","request_id":"018f9c20-1111-7111-8111-111111111111","seq":0},
+    {"type":"response.delta","request_id":"018f9c20-1111-7111-8111-111111111111","seq":1,"text":"……"},
+    {"type":"response.usage","request_id":"018f9c20-1111-7111-8111-111111111111","seq":2,"prompt_tokens":1000,"completion_tokens":200,"total_tokens":1200},
+    {"type":"response.done","request_id":"018f9c20-1111-7111-8111-111111111111","seq":3,"finish_reason":"stop","retail":{"currency":"CNY","status":"SETTLED","charged_nanos":"32000000"}}
+  ],
+  "cancel_after_first_delta_alternative": [
+    {"type":"request.cancel","request_id":"018f9c20-1111-7111-8111-111111111111","idempotency_key":"018f9c20-4444-7444-8444-444444444444"},
+    {"type":"response.error","request_id":"018f9c20-1111-7111-8111-111111111111","seq":2,"code":"cancelled","retail":{"currency":"CNY","status":"PENDING"}}
+  ]
+}

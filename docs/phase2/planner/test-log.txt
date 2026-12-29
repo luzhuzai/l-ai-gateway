@@ -1,0 +1,13 @@
+test_bad_input (test_plan.TestPlan.test_bad_input) ... ok
+test_base (test_plan.TestPlan.test_base) ... ok
+test_eligible (test_plan.TestPlan.test_eligible) ... ok
+test_more_supply (test_plan.TestPlan.test_more_supply) ... ok
+test_no_A (test_plan.TestPlan.test_no_A) ... ok
+test_no_plan (test_plan.TestPlan.test_no_plan) ... ok
+test_tight (test_plan.TestPlan.test_tight) ... ok
+test_tpm (test_plan.TestPlan.test_tpm) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.025s
+
+OK

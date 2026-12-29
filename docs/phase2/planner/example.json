@@ -1,0 +1,10 @@
+{
+ "description":"合成数据。60秒窗口，交互与离线文本两类流量，固定同一模型版本。收入及可变成本按元/每次计算。",
+ "providers":{"A":{"rpm":600,"tpm":1200000,"slot_seconds":3000},"B":{"rpm":1000,"tpm":2000000,"slot_seconds":5000}},
+ "classes":{
+   "interactive":{"demand":600,"max_breach":0.05,"net_revenue":0.032,
+     "routes":{"A":{"variable_cost":0.021,"breach":0.12,"tokens":1200,"seconds":3.5},"B":{"variable_cost":0.024,"breach":0.01,"tokens":1200,"seconds":2.1}}},
+   "batch":{"demand":400,"max_breach":0.15,"net_revenue":0.050,
+     "routes":{"A":{"variable_cost":0.036,"breach":0.08,"tokens":1800,"seconds":5.0},"B":{"variable_cost":0.046,"breach":0.02,"tokens":1800,"seconds":4.0}}}
+ }
+}

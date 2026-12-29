@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.example.invalid/phase2/ws.schema.json",
+  "title": "ws.v1",
+  "description": "/gw/v1/ws，票据 30 秒内有效，握手后 5 秒内单次认证。每次 create 复验。accepted 后不换路，按 request_id 单调递增，累计用量且终态唯一。",
+  "$defs": {
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type":"string","minLength":1,"maxLength":128},
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"role":{"enum":["system","user","assistant"]},"content":{"type":"string","maxLength":65536}},
+            "required": ["role","content"]
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "max_completion_tokens": {"type":"integer","minimum":1},
+        "stream": {"const":true}
+      },
+      "required": ["model","messages","max_completion_tokens","stream"]
+    },
+    "retail": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"currency":{"const":"CNY"},"status":{"enum":["PENDING","RELEASED"]}},
+          "required": ["currency","status"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "currency": {"const":"CNY"},
+            "status": {"const":"SETTLED"},
+            "charged_nanos": {"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"}
+          },
+          "required": ["currency","status","charged_nanos"]
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"type":{"const":"auth"},"ticket":{"type":"string","minLength":1,"maxLength":4096}},
+      "required": ["type","ticket"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"request.create"},
+        "client_request_id": {"type":"string","minLength":1,"maxLength":128},
+        "idempotency_key": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9._~-]+$"},
+        "request": {"$ref":"#/$defs/chat"}
+      },
+      "required": ["type","client_request_id","idempotency_key","request"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"request.cancel"},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "idempotency_key": {"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9._~-]+$"}
+      },
+      "required": ["type","request_id","idempotency_key"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"response.accepted"},
+        "client_request_id": {"type":"string","minLength":1,"maxLength":128},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "seq": {"const":0}
+      },
+      "required": ["type","client_request_id","request_id","seq"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"response.delta"},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "seq": {"type":"integer","minimum":1},
+        "text": {"type":"string","maxLength":65536}
+      },
+      "required": ["type","request_id","seq","text"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"response.usage"},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "seq": {"type":"integer","minimum":1},
+        "prompt_tokens": {"type":"integer","minimum":0},
+        "completion_tokens": {"type":"integer","minimum":0},
+        "total_tokens": {"type":"integer","minimum":0}
+      },
+      "required": ["type","request_id","seq","prompt_tokens","completion_tokens","total_tokens"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"response.done"},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "seq": {"type":"integer","minimum":1},
+        "finish_reason": {"enum":["stop","length"]},
+        "retail": {"$ref":"#/$defs/retail"}
+      },
+      "required": ["type","request_id","seq","finish_reason","retail"]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"const":"response.error"},
+        "request_id": {"type":"string","format":"uuid","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "seq": {"type":"integer","minimum":1},
+        "code": {
+          "enum": [
+            "cancelled",
+            "upstream_interrupted",
+            "upstream_failure",
+            "deadline_exceeded",
+            "forbidden",
+            "unavailable",
+            "rate_limited",
+            "budget_exceeded"
+          ]
+        },
+        "retail": {"$ref":"#/$defs/retail"}
+      },
+      "required": ["type","request_id","seq","code","retail"]
+    }
+  ]
+}

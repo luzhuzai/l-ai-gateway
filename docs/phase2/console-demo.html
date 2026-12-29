@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>L-AI Gateway · 控制台体验</title>
+<style>
+:root{--ink:#132738;--sub:#637788;--line:#dfe6eb;--green:#027b6d;--wash:#e3f6ef;--red:#ac462b;--shadow:0 3px 6px #19344804;--dark:#102637}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;border:1px solid #d4dfe4;padding:8px 14px;background:white;border-radius:9px;cursor:pointer;min-height:38px}button{display:inline-flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap;font-weight:550}button:hover,select:hover{background:#edf4f5;border-color:#bacbd0}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,select:focus-visible{outline:3px solid #28bcb4;outline-offset:2px}select{max-width:100%}
+.ico{width:18px;height:18px;display:inline-block;flex:none;vertical-align:middle}
+.primary{background:var(--green);color:#fff;border-color:transparent}.primary:hover{background:#065e55}.link,.danger{background:none;color:var(--green);border-color:transparent;padding:3px 6px;min-height:30px}.danger{color:var(--red)}.danger:hover{background:#fff0e9}.small{font-size:12px;padding:5px 10px;min-height:30px}
+aside{position:fixed;inset:0 auto 0 0;background:var(--dark);width:217px;padding:25px 16px 18px;color:#effcff;display:flex;flex-direction:column;z-index:3;overflow-y:auto}#logo{display:flex;align-items:center;font-size:18px;font-weight:700;letter-spacing:-.6px;gap:10px;padding:0 7px 25px}#logo svg{width:33px;height:33px}
+.org{background:#ffffff0b;border:1px solid #ffffff14;padding:11px;border-radius:10px;display:flex;align-items:center;gap:11px}aside .muted{color:#afc1ca;font-size:12px}.avatar{background:#d7eee8;color:#036c61;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;flex-shrink:0;font-weight:700}aside .avatar{background:#3f6475;color:#e2f2fa;font-size:16px}
+nav{flex:1}.group{font-size:11px;letter-spacing:2px;color:#94acb9;margin:24px 11px 9px}nav button,aside .role{display:flex;width:100%;justify-content:flex-start;border:0;background:transparent;color:#ccdae4;gap:12px;padding:11px 13px;margin:3px 0;font-weight:500}nav button:hover,aside .role:hover{background:#ffffff12;border-color:transparent}nav .active,nav .active:hover{color:#92efd4;background:#1d474b;font-weight:600}.foot{margin-top:28px;border-top:1px solid #ffffff20;padding-top:10px}.foot p{padding:0 12px}
+#shell{margin-left:217px}header{display:flex;align-items:center;gap:16px;justify-content:space-between;background:white;border-bottom:1px solid var(--line);padding:14px clamp(18px,3.3vw,62px)}header .avatar{padding:0;border-radius:50%;border:0}.crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row,.bar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar{justify-content:space-between}.actions{gap:8px}main{max-width:1480px;margin:auto;padding:29px clamp(18px,3.3vw,62px) 50px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2vw,30px);letter-spacing:-.6px;font-weight:700;line-height:1.3}h2{font-size:17px;line-height:1.5;font-weight:650}h3{font-size:14px}.muted,small,.desc{color:var(--sub)}.desc{margin-top:7px;font-size:13px}small{font-size:12px}
+code,pre,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;overflow-wrap:anywhere}.tag{display:inline-flex;align-items:center;white-space:nowrap;gap:6px;font-size:12px;line-height:1.5;font-weight:550;color:var(--green);background:var(--wash);padding:4px 9px;border-radius:7px}.tag.y{background:#fff2da;color:#935300}.tag.g{background:#edf1f6;color:#516576}.tag.r{background:#ffece5;color:#a4381c}.dot:before{content:"";height:6px;width:6px;border-radius:50%;background:currentColor}
+.head{margin-bottom:23px}.panel,.metric{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:21px;min-width:0}.panel>.bar:first-child{margin-bottom:13px}.panel+.panel,.top{margin-top:18px}.grid{display:grid;gap:17px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.panel+.panel{margin:0}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.chartgrid{grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}.metric{padding:18px 20px}.metric .ico{color:var(--green)}.num{font-size:clamp(23px,2.15vw,31px);font-weight:650;letter-spacing:-1px;line-height:1.4;margin:8px 0 5px}.num small{letter-spacing:0;font-weight:400}.accent{color:var(--green)}.pad{padding:12px 0}.progress{height:8px;border-radius:9px;background:#e9f0f1;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:#0c9980;border-radius:inherit}.meter{display:flex;gap:2px;border-radius:6px;overflow:hidden;margin:8px 0 13px}.meter i{height:27px;flex:1;background:#27b69c;opacity:.87}
+.plot{width:100%;display:block;max-height:255px;margin-top:15px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}th,td{padding:13px 11px;border-bottom:1px solid #e9eef1}th{color:var(--sub);background:#f7f9fa;font-weight:500;font-size:12px}tr:last-child td{border-bottom:none}tbody tr:hover{background:#fafcfc}
+.note{background:#edf7f6;color:#205c57;padding:12px 15px;border-radius:9px;font-size:13px;margin:15px 0}.warn{background:#fff5e4;color:#875420}.tabs{display:flex;gap:3px;background:#edf2f4;border-radius:9px;padding:4px;flex-wrap:wrap;width:fit-content}.tabs button{min-height:30px;padding:4px 10px;border:0;background:none;color:#546978;font-size:13px;flex:1}.tabs .on{background:white;color:var(--green);box-shadow:0 1px 4px #0a334015}.field{display:block;margin:12px 0}.field label{display:block;color:var(--sub);font-size:13px;font-weight:500;margin-bottom:5px}.field select{width:100%}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.well{padding:14px;border:1px solid var(--line);background:#f8fafb;border-radius:10px;overflow-wrap:anywhere}.terminal{border-radius:12px;background:#102432;color:#d2e7e9;padding:15px 18px;margin:16px 0}.terminal .small{color:#c9e4ea;background:#203b4a;border-color:#32515e}.terminal .bar{color:#75dec0}pre{white-space:pre-wrap;margin:15px 0 6px;line-height:1.7;tab-size:2}.full{width:100%}.listitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.listitem:last-child{border:0}.listitem>span:first-child{color:var(--sub)}.listitem>span:last-child{text-align:right}
+dialog{border:1px solid var(--line);border-radius:19px;width:min(535px,94vw);max-height:90vh;overflow:auto;padding:23px;color:var(--ink);box-shadow:0 24px 100px #0d24343a}dialog::backdrop{background:#0e233861;backdrop-filter:blur(2px)}dialog>.bar{margin-bottom:12px}dialog .close{min-height:30px;padding:4px 6px}.timeline{list-style:none;padding:0 0 0 8px;margin:16px 0}.timeline li{position:relative;padding:0 0 17px 20px;border-left:2px solid #cbe9e3}.timeline li:last-child{padding-bottom:0;border-left-color:transparent}.timeline li:before{content:"";position:absolute;left:-6px;top:5px;border-radius:50%;height:10px;width:10px;background:#129780}.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:13px 23px;background:#122b37;color:#fff;border-radius:12px;box-shadow:0 4px 18px #15354b33;z-index:9;max-width:90%;width:max-content}.toast:empty{display:none}
+.choice{display:block;text-align:left;padding:12px 15px;margin-top:9px;white-space:normal;width:100%}.choice.sel{border-color:#168e7e;background:#f0faf6;box-shadow:inset 0 0 0 1px #168e7e}.choice small{display:block;font-weight:400}.right{display:flex;justify-content:flex-end;gap:10px;margin-top:17px}.total{font-size:36px;font-weight:700;letter-spacing:-1px}#menu{display:none}
+@media(max-width:1150px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.chartgrid{grid-template-columns:minmax(0,1fr)}.panes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){#menu{display:inline-flex;padding:6px}aside{display:none}body.open aside{display:flex}body.open #scrim{position:fixed;inset:0;background:#0c234566;z-index:2}#shell{margin:0}header{gap:8px}.wide{display:none}}
+@media(max-width:620px){.grid:not(.stats),.fields{grid-template-columns:minmax(0,1fr)}.grid{gap:12px}.metric,.panel{padding:15px}.metric{padding:12px}.metric small{font-size:11px}.metric .muted{font-size:12px}.metric .ico{display:none}.num{font-size:clamp(17px,5.4vw,21px);overflow-wrap:anywhere}.metric{overflow-wrap:anywhere}.head{gap:15px}.tabs{width:100%}.tabs button{padding:4px 7px;font-size:12px}header{padding:11px 15px}.crumb{gap:7px;font-size:13px}.bar{gap:8px}main{padding:21px 13px}.panel+.panel,.top{margin-top:13px}.actions{gap:6px}.actions .link{font-size:12px}pre{font-size:12px}.plot{min-width:480px}.toast{font-size:13px}.tinyhide{display:none}}
+</style></head>
+<body><div id="scrim" onclick="document.body.classList.remove('open')"></div>
+<aside><div id="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#72e1c5"/><path d="M10 8V25H27M16 19l6-9 6 9" stroke="#123949" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>L-AI Gateway</div>
+<div class="org"><span class="avatar">海</span><div><b>海岚科技</b><div class="muted">组织 · HAILAN</div></div></div>
+<nav id="nav"></nav><div class="foot" id="foot"></div></aside>
+<div id="shell"><header id="header"></header><main id="main"></main></div><dialog id="modal"></dialog><div role="status" id="toast" class="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ico={home:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",key:"M13 11a5.5 5.5 0 1 1 3 3L9 21H3v-5l10-5ZM17 7h.1",user:"M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0",bill:"M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h4",api:"M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18",route:"M4 12h5c5 0 2-7 8-7h4m-3-3 3 3-3 3M9 12c5 0 2 7 8 7h4m-3-3 3 3-3 3",trace:"M2 12h5l3-8 4 16 3-8h5",card:"M3 5h18v14H3zM3 10h18M7 15h3",switch:"M3 7h18l-4-4M21 17H3l4 4",reset:"M4 4v6h6M4 10a8 8 0 1 1 1 7",copy:"M4 16H2V3h13v3M8 9h13v13H8z",plus:"M12 4v16M4 12h16",run:"M6 4l13 8-13 8z",menu:"M3 5h18M3 12h18M3 19h18",close:"M5 5l14 14M5 19L19 5",arrow:"M4 12h16m-6-6 6 6-6 6",coin:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 7l4 5 4-5M9 12h6M9 15h6M12 12v6"};
+const icon=k=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ico[k]}"/></svg>`;
+const pages={home:"项目概览",key:"API Key 管理",trace:"请求追踪",api:"开放平台",route:"流量路由",user:"个人与成员",bill:"账单与支付"};
+const policies={balanced:['均衡优先','平衡首字延迟、生成速度与稳定性','A'],latency:['首字延迟优先','选首字 P95 最低的达标通道','B'],throughput:['生成速度优先','选每秒输出 Token 最多的达标通道','C'],economy:['经济优先','按用户价格选择，价格相同时按综合表现','A'],contract:['合同优先','限于合同白名单和约定区域','A']};
+const links={A:[510,79,'99.96%',14],B:[320,65,'99.93%',20],C:[695,108,'99.91%',11]};
+const money=n=>'¥'+(n/1000).toFixed(3),tag=(s,c='')=>`<span class="tag ${c}">${s}</span>`;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const btn=(s,action,cl='',ic='')=>`<button class="${cl}" onclick="${action}">${ic?icon(ic):''}${s}</button>`;
+const kv=(k,v)=>`<div class="listitem"><span>${k}</span><span>${v}</span></div>`;
+const table=(hs,rows)=>`<div class="wrap"><table><thead><tr>${hs.split('|').map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const head=(title,sub,action='')=>`<div class="bar head"><div><h1>${title}</h1><div class="desc">${sub}</div></div><div class="actions">${action}</div></div>`;
+const metric=(name,v,sub,i)=>`<div class="metric"><div class="bar muted">${name}${icon(i)}</div><div class="num">${v}</div><small>${sub}</small></div>`;
+const field=(title,id,data,val,change='')=>`<div class="field"><label for="${id}">${title}</label><select id="${id}" onchange="${change}">${data.map(([k,v])=>`<option value="${k}" ${k==val?'selected':''}>${v}</option>`).join('')}</select></div>`;
+const tabs=(all,val,fn)=>`<div class="tabs">${all.map(s=>btn(s,fn+"('"+s+"')",s==val?'on':'')).join('')}</div>`;
+let page='home',operator=false,profit=false,mode='balanced',chart='调用量',proto='API',nickname='林知远',series=0,active=1,latest='',member='开发者',payment=null,toastTimer,fee=32;
+const keys=[{id:1,name:'support-server',version:1,enabled:true,used:34240,limit:200000},{id:2,name:'integration-test',version:1,enabled:true,used:5760,limit:20000}];
+const orders=[],requests=Array.from({length:6},(_,i)=>({id:'req_hl_'+(1250-i),time:'示例 '+String(12-Math.floor((i+1)/2)).padStart(2,'0')+':'+(i%2?'24':'08'),proto:['SDK','API','CLI','WebSocket','MCP','SDK'][i],key:keys[i%2].name+' · v1',path:'A',policy:'balanced',margin:false}));
+const now=()=>new Date().toTimeString().slice(0,8);
+const expense=()=>40000+series*fee,amount=()=>orders.reduce((s,o)=>s+o.amount,100000)-expense();
+const pick=()=>keys.find(k=>k.id==active&&k.enabled);
+const cur=()=>profit&&['balanced','economy'].includes(mode)?'C':policies[mode][2];
+const fake=k=>'lai_demo_INVALID_'+String(k.id).padStart(2,'0')+'_v'+k.version;
+function msg(t){$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3000)}
+function modal(title,body){$('modal').innerHTML=`<div class="bar"><h2>${title}</h2><button aria-label="关闭" class="close" onclick="$('modal').close()">${icon('close')}</button></div>${body}`;if(!$('modal').open)$('modal').showModal()}
+function go(p){page=p;document.body.classList.remove('open');if($('modal').open)$('modal').close();render();window.scrollTo(0,0)}
+const jump=(t,p,cl='link',ic='')=>btn(t,"go('"+p+"')",cl,ic);
+function switchRole(){operator=!operator;go('route')}
+function render(){
+$('nav').innerHTML=Object.entries(pages).map(([id,t])=>({home:'<div class="group">项目空间</div>',api:'<div class="group">开发与接入</div>',user:'<div class="group">组织设置</div>'}[id]||'')+jump(t,id,page===id?'active':'',id)).join('');
+$('foot').innerHTML=btn(operator?'返回项目视角':'切换运营预览','switchRole()','role','switch')+btn('重置模拟数据','location.reload()','role','reset')+'<p class="muted">仅本地模拟 · 刷新后重置<br>不联网、不接收真实密钥</p>';
+$('header').innerHTML=`<div class="crumb">${btn('',"document.body.classList.add('open')",'','menu').replace('<button','<button id="menu" aria-label="展开菜单"')}<span class="wide muted">海岚科技　/</span><b>support-prod</b><span class="wide muted">/　${pages[page]}</span></div><div class="actions">${operator?tag('运营预览','g'):''}${tag('离线模拟 · 无真实扣费','y')}<span class="wide">${nickname}</span>${jump(nickname[0],'user','avatar')}</div>`;
+$('main').innerHTML=({home,api,user,bill,key,route,trace})[page]();
+}
+function rows(n=10){return table('请求 ID|时间|入口|模型|状态|费用|追踪',requests.slice(0,n).map(r=>`<tr><td class="mono">${r.id}</td><td class="muted">${r.time}</td><td>${r.proto}</td><td>chat-standard</td><td>${tag('已结算','dot')}</td><td>¥0.032</td><td>${btn("详情","detail('"+r.id+"')",'link small','arrow')}</td></tr>`).join(''))}
+function detail(id){let r=requests.find(r=>r.id==id);let x=links[r.path]; modal('调用详情',`<div class="bar"><code>${id}</code>${tag('已结算','dot')}</div><ul class="timeline"><li><b>鉴权通过</b><div class="muted">海岚科技 / support-prod · ${r.proto}<br>${r.key}</div></li><li><b>预算预占 ¥0.050</b><div class="muted">输入 1,000，最大输出 500 Token</div></li><li><b>${policies[r.policy][0]} · chat-standard</b><div class="muted">供应商实际接收 1 次（模拟）</div></li><li><b>生成完成 · 200 OK</b><div class="muted">输入 1,000 / 输出 200 Token</div></li><li><b>结算 ¥0.032，退回预占差额 ¥0.018</b><div class="muted">1,000 × 20 / 10⁶ + 200 × 60 / 10⁶</div></li></ul><div class="well"><small>状态查询 · 模拟 ID</small><div class="mono">GET /gw/v1/requests/${id}</div></div>${operator?'<div class="note">运营视角 · 通道 '+r.path+' · 采购成本 '+money(x[3])+' · 价差 '+money(32-x[3])+'<br>策略修正 '+(r.margin?'已应用':'未应用')+'</div>':''}${jump('查看账单','bill','primary full') }`)}
+function setChart(t){chart=t;render()}
+function plot(){const v=[718,982,841,1220,1091,1480,1250+series],step=Math.max(550,Math.ceil((1250+series)/150)*50),scale=step/50,pts=v.map((x,i)=>[46+i*79,170-x/scale]),path=pts.map(([x,y])=>x+','+y).join(' '),cost=chart=='费用';return `<div class="wrap"><svg class="plot" role="img" aria-label="近七日模拟调用趋势" viewBox="0 0 565 205"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fa98e" stop-opacity=".23"/><stop offset="100%" stop-color="#1fa98e" stop-opacity=".015"/></linearGradient></defs>${[0,step,2*step,3*step].map(a=>`<line x1="46" x2="520" y1="${170-a/scale}" y2="${170-a/scale}" stroke="#dce7eb" stroke-dasharray="3 4"/><text x="38" text-anchor="end" y="${174-a/scale}" fill="#718492" font-size="11">${cost?'¥'+(a*.032).toFixed(1):a}</text>`).join('')}<polygon points="46,170 ${path} 520,170" fill="url(#fade)"/><polyline points="${path}" fill="none" stroke="#038973" stroke-width="2.8" stroke-linejoin="round"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" stroke="#038973" stroke-width="2" fill="white"/><text x="${x}" y="${y-11}" text-anchor="middle" font-size="11" fill="#057265">${cost?money(v[i]*32):v[i]}</text><text x="${x}" y="194" text-anchor="middle" font-size="11" fill="#718492">${i===6?'今天':6-i+' 天前'}</text>`).join('')}</svg></div>`}
+function home(){return head('support-prod','线上客服 · 项目 ID　prj_hl_01　 /　'+policies[mode][0],jump('管理密钥','key','','key')+jump('在线调试','api','primary','run'))+
+`<div class="grid stats">${metric('今日调用',(1250+series).toLocaleString('en-US'),(1250+series)*1200+' Token','trace')}${metric('今日消费',money(expense()),'按实际用量计费','bill')}${metric('组织可用余额',money(amount()),'服务额度 · 人民币','coin')}${metric('已启用密钥',keys.filter(k=>k.enabled).length+' <small>/ '+keys.length+' 个</small>','仅供本项目调用','key')}</div>
+<div class="grid chartgrid top"><section class="panel"><div class="bar"><h2>近 7 日趋势</h2>${tabs(['调用量','费用'],chart,'setChart')}</div>${plot()}</section>
+<section class="panel"><div class="bar"><h2>项目状态</h2>${tag('运行中','dot')}</div><div class="bar"><span class="muted">今日预算</span><b>${(expense()/1000).toFixed(3)} / ¥80</b></div><div class="progress"><i style="width:${expense()/800}%"></i></div>
+${kv('调用模型','chat-standard')}${kv('首字延迟 P95',links[cur()][0]+' ms')}${kv('生成速度',links[cur()][1]+' Token/s')}${jump('调整路由','route','link','arrow')}</section></div>
+<section class="panel top"><div class="bar"><h2>最近调用</h2>${jump('全部追踪','trace','link','arrow')}</div>${rows(4)}</section>`}
+function trace(){return head('请求追踪','仅展示本次模拟请求和六条示例记录。点击详情查看鉴权、选路和结算。',jump('发起调用','api','primary','run'))+'<section class="panel">'+rows(requests.length)+'</section>'}
+
+
+function key(){
+return head('API Key 管理','每个密钥只属于当前项目。下方全部为不可用的虚构凭证。',btn('新建演示密钥','issue()','primary','plus'))+
+`<div class="panel"><div class="bar"><h2>项目密钥</h2>${tag(keys.filter(k=>k.enabled).length+' 个启用','dot')}</div>
+${table('名称|凭证标记|状态|已消费 / 上限|操作',keys.map(k=>`<tr><td><b>${k.name}</b><br><small>chat-standard</small></td><td class="mono">demo_${k.id}••••v${k.version}</td><td>${k.enabled?tag('已启用','dot'):tag('已禁用','g')}</td><td>${money(k.used)} / ${money(k.limit)}<div class="progress"><i style="width:${100*k.used/k.limit}%"></i></div></td><td>${k.enabled?btn("试用","use("+k.id+")","link")+btn("轮换","issue("+k.id+")","link")+btn("禁用","confirmDisable("+k.id+")","danger"):btn("启用","toggleKey("+k.id+")","link")}</td></tr>`).join(''))}
+<p class="note">启用后可在开放平台选择该密钥发起模拟调用。轮换立即替换旧版本，保留已消费金额和原有上限。</p></div>`}
+function use(id){active=id;latest='';go('api')}
+function confirmDisable(id){modal('禁用项目密钥',`<p>${keys.find(k=>k.id==id).name} 将无法发起新调用。历史用量会保留。</p><div class="right">${btn('取消',"$('modal').close()")}${btn("确认禁用","toggleKey("+id+")","primary")}</div>`)}
+function toggleKey(id){const k=keys.find(k=>k.id==id);k.enabled=!k.enabled;active=pick()?.id||keys.find(x=>x.enabled)?.id||0;latest='';go('key');msg(k.enabled?'已启用演示密钥':'已禁用演示密钥')}
+function issue(id){
+const k=keys.find(k=>k.id===id);
+modal(k?'轮换密钥':'创建演示密钥',`<div class="well">${kv('项目','support-prod')}${kv('名称',k?.name||'sample-'+(keys.length+1))}${kv('模型权限','chat-standard')}${kv('消费上限',money(k?.limit||20000))}</div><div class="note warn">${k?'原版本将立即失效。':''}凭证仅供离线演示，不能用于真实服务。</div><div class="right">${btn('取消',"$('modal').close()")}${btn(k?'确认轮换':'确认创建','doIssue('+(id||0)+')','primary')}</div>`)}
+function doIssue(id){let k=keys.find(k=>k.id===id);if(k)k.version++;else{k={id:keys.length+1,name:'sample-'+(keys.length+1),version:1,enabled:true,used:0,limit:20000};keys.push(k)}active=k.id;latest='';render();modal('演示凭证已生成',`<p class="muted">仅展示一次。以下字符串无认证能力。</p><div class="terminal mono">${fake(k)}</div>${jump('在开放平台试用','api','primary full','run')}`)}
+const formats=['API','SDK','MCP','WebSocket','CLI'];
+function setProto(p){proto=p;render()}
+function sample(){
+const body={model:'chat-standard',messages:[{role:'user',content:'请将客户问题整理为三点。'}],max_completion_tokens:500},rid='demo-'+(series+1),json=JSON.stringify(body);
+return ({
+'API':`curl https://api.example.com/v1/chat/completions \\
+  -H "Authorization: Bearer $LAI_API_KEY" \\
+  -H "Idempotency-Key: ${rid}" \\
+  -H "Content-Type: application/json" \\
+  -d '${json}'`,
+'SDK':`# Python · 拟议接口
+import os
+from lai import Client
+client = Client(api_key=os.environ["LAI_API_KEY"],
+                base_url="https://api.example.com")
+result = client.chat.completions.create(
+    model="chat-standard", max_completion_tokens=500,
+    messages=[{"role":"user","content":"请将客户问题整理为三点。"}],
+    idempotency_key="${rid}")
+print(result)`,
+'MCP':`// HTTPS /mcp · 使用 OAuth 授权的工具参数示例
+// 先调用 quote，用户确认后调用 generate
+${JSON.stringify({name:"generate",arguments:{...body,idempotency_key:rid}},null,2)}`,
+'WebSocket':`// wss://api.example.com/gw/v1/ws
+// 客户端已通过短期票据授权
+${JSON.stringify({type:'request.create',client_request_id:'call-'+(series+1),idempotency_key:rid,request:{...body,stream:true}},null,2)}
+// 接收 response.delta，最后接收 response.done
+// 取消发送 request.cancel；断线后查询原请求状态`,
+'CLI':`# 通过本机密钥链或环境变量 LAI_API_KEY 授权
+lai chat --model chat-standard \\
+  --max-completion-tokens 500 \\
+  --idempotency-key ${rid} \\
+  --prompt '请将客户问题整理为三点。'`})[proto]}
+async function copySample(){try{await navigator.clipboard.writeText(sample());msg('示例已复制 · 仅供接口设计参考')}catch{const r=document.createRange();r.selectNodeContents($('snippet'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);msg('已选择示例，请手动复制')}}
+function api(){
+const k=pick(),enabled=keys.filter(x=>x.enabled);
+return head('开放平台','在同一项目里切换五种接入方式。全部代码使用占位域名或拟议接口。',jump('管理密钥','key','','key'))+
+`<div class="grid panes"><div><section class="panel"><div class="bar"><h2>在线调试</h2>${tag('chat-standard','g')}</div>
+${enabled.length?field('授权来源 · 演示密钥','projectkey',enabled.map(q=>[q.id,q.name+' · v'+q.version]),active,"active=Number(this.value);latest='';render()"):'<div class="note warn">没有启用的密钥，请先创建或启用一把演示密钥。</div>'}
+<div class="field"><label>固定测试问题</label><div class="well">请将客户问题整理为三点。</div></div>
+<p class="desc">请求示例省略上下文。演示固定模拟 1,000 个输入 Token，最大输出 500 个。</p>
+${kv('输入 / 输出单价','¥20 / ¥60 每百万 Token')}${kv('本次预占上限','¥0.050')}${kv('项目策略',policies[mode][0])}
+<div class="note">${proto==='MCP'?'模拟用户已同意项目授权和付费工具调用。':proto==='WebSocket'?'浏览器用短期票据建立连接，不在 URL 暴露密钥。':'此处只能选择演示密钥，无需输入真实凭证。'} 确认后将更新本地示例账单。</div>
+<button class="primary full" onclick="runTest()" ${k?'':'disabled'}>${icon('run')}确认模拟调用 · ${proto}</button></section></div>
+<div><section class="panel">${tabs(formats,proto,'setProto')}<div class="terminal"><div class="bar"><b>${proto} 示例</b>${btn('复制','copySample()','small','copy')}</div><pre id="snippet">${esc(sample())}</pre></div><small>示例中的操作标识仅用于当前演示。生产环境每次新调用生成唯一标识，查询原请求请保留 request_id。</small></section>
+<section class="panel"><div class="bar"><h2>上次调用</h2>${latest?tag('200 · '+requests[0].proto,'dot'):tag('等待模拟','g')}</div>${latest?`<div class="well">1. 登录状态异常<br>2. 订单进度待确认<br>3. 客服回访时间待定</div>${kv('用量','输入 1,000 · 输出 200')}${kv('已结算','¥0.032')}<div class="bar top"><code>${latest}</code>${btn('查看追踪',"detail('"+latest+"')",'link','arrow')}</div>`:'<p class="muted">运行后在此查看示例输出、费用与请求 ID。</p>'}</section></div></div>`}
+function runTest(){const k=pick();if(!k)return msg('请启用密钥');if(k.used+50>k.limit||expense()+50>80000||amount()<50)return msg('预占超过密钥上限、项目预算或组织余额，本次未发送');k.used+=fee;series++;latest='req_hl_'+(1250+series);
+requests.unshift({id:latest,time:now(),proto,key:k.name+' · v'+k.version,path:cur(),policy:mode,margin:profit&&['balanced','economy'].includes(mode)});render();msg('模拟调用成功，已记录 ¥0.032')}
+
+
+function route(){
+return head('流量路由','固定 chat-standard，限定已授权、同版本、满足隐私与质量要求的渠道。',jump('前往调试','api','primary','run'))+
+`<div class="grid panes"><section class="panel"><div class="bar"><h2>项目选路偏好</h2>${tag('实时预览')}</div>${Object.entries(policies).map(([id,v])=>btn(''+(mode===id?'✓　':'')+v[0]+'<small>'+v[1]+'</small>',"mode='"+id+"';render()",'choice '+(id===mode?'sel':''))).join('')}<div class="note">选择后仅影响接下来的模拟调用。各通道的客户价相同，历史记录保留原决策。</div></section>
+<div><section class="panel"><div class="bar"><h2>下一次请求</h2>${tag(policies[mode][0])}</div>
+<div class="grid"><div><span class="muted">首字延迟 P95</span><div class="num">${links[cur()][0]} <small>ms</small></div></div><div><span class="muted">输出速度</span><div class="num">${links[cur()][1]} <small>Token/s</small></div></div></div>
+${kv('预计可用率',links[cur()][2])}${kv('模拟单次消费','¥0.032')}${kv('项目约束','P95 ≤ 750 ms · 可用率 ≥ 99.90%')}<p class="desc">使用虚构的三个候选通道，模拟固定用量、相同模型的单次选路。合同优先只允许白名单内的 A 通道。</p></section>
+${operator?`<section class="panel"><div class="bar"><h2>运营 · 收益偏好</h2>${tag(profit?'已开启':'关闭',profit?'dot':'g')}</div>
+${table('渠道|P95|速度|采购价|价差',Object.keys(links).map(i=>`<tr><td>${i===cur()?tag(i+' · 命中'):i}</td><td>${links[i][0]} ms</td><td>${links[i][1]}</td><td>${money(links[i][3])}</td><td>${money(32-links[i][3])}</td></tr>`).join(''))}
+<div class="note">仅在均衡、经济策略下优先选满足门槛且采购成本最低的通道。价差未扣除支付费用、税费和赔付。这里演示局部规则，不运行全局规划。</div>
+${btn(profit?'关闭收益偏好':'开启收益偏好','profit=!profit;render()','primary full')}</section>`:'<div class="note">选择左侧「切换运营预览」体验平台内部渠道比较。该入口仅用于原型演示。</div>'}</div></div>`}
+function user(){
+return head('个人与成员','示例组织 · 海岚科技。仅使用预置的虚构身份和资料。')+
+`<section class="panel"><div class="bar"><div class="row"><span class="avatar">${nickname[0]}</span><div><h2>${nickname}</h2><small>lin@example.com</small></div></div>${btn('编辑资料','profile()','','user')}</div>
+<div class="grid"><div>${kv('用户 ID','usr_hl_001')}${kv('项目角色','项目管理员')}</div><div>${kv('两步认证',tag('已启用','dot'))}${kv('当前环境','本地模拟')}</div></div></section>
+<section class="panel"><div class="bar"><h2>项目成员</h2>${tag('共 2 人','g')}</div>
+${table('成员|账号|项目角色|范围|操作',`<tr><td>${nickname}</td><td>lin@example.com</td><td>项目管理员</td><td>管理项目和密钥</td><td>当前用户</td></tr><tr><td>周亦宁</td><td>zhou@example.com</td><td>${member}</td><td>${{'开发者':'调试与调用','查看者':'仅查看用量','财务人员':'账单与开票'}[member]}</td><td>${btn('修改角色','roles()','link')}</td></tr>`)}
+<p class="note">模拟修改只影响成员列表。真实系统还须校验组织、项目、资源归属和密钥权限，成员变更须留存审计。</p></section>`}
+function profile(){modal('设置演示昵称',field('选择示例昵称','newName',['林知远','远山','客服负责人'].map(x=>[x,x]),nickname)+btn('保存资料',"nickname=$('newName').value;go('user');msg('资料已更新')",'primary full'))}
+function roles(){modal('周亦宁 · 修改项目角色',field('对 support-prod 生效','newRole',['开发者','查看者','财务人员'].map(x=>[x,x]),member)+btn('确认修改',"member=$('newRole').value;go('user');msg('角色已更新')",'primary full'))}
+const methods=['支付宝','微信支付','信用卡'];
+function bill(){
+return head('账单与支付','查看组织服务额度和本项目消费。仅演示订单，不发起真实交易。',btn('模拟购买服务包','checkout()','primary','card'))+
+`<div class="grid panes"><section class="panel"><div class="bar"><h2>组织可用额度</h2>${tag('人民币 · 示例','g')}</div><div class="total accent">${money(amount())}</div><hr>${kv('期初服务额度','¥100.000')}${kv('新增服务包','+ '+money(amount()+expense()-100000))}${kv('今日调用消费','− '+money(expense()))}</section>
+<section class="panel"><div class="bar"><h2>今日账单</h2>${jump('请求明细','trace','link','arrow')}</div>
+${kv('历史汇总 · 1,250 次','¥40.000')}${kv('本次模拟 · '+series+' 次',money(series*fee))}${kv('输入 Token',((1250+series)*1000).toLocaleString('en-US'))}${kv('输出 Token',((1250+series)*200).toLocaleString('en-US'))}<p class="desc">按输入 ¥20 / 百万、输出 ¥60 / 百万计价。购买服务包只增加额度，模型调用才计入消费。</p></section></div>
+<section class="panel top"><div class="bar"><h2>购买订单</h2>${tag(orders.length+' 笔','g')}</div>${orders.length?table('订单号|时间|收款渠道|实付（模拟）|状态',orders.map(o=>`<tr><td class="mono">${o.id}</td><td>${o.time}</td><td>${o.method}</td><td>${money(o.amount)}</td><td>${tag('已发放','dot')}</td></tr>`).join('')):'<div class="well">暂无订单。选择支付宝、微信支付或信用卡，体验服务包发放流程。</div>'}</section>`}
+function checkout(){payment=null;modal('模拟购买自营服务包',field('选择金额','pack',[[20000,'¥20'],[50000,'¥50'],[100000,'¥100']],20000)+field('支付渠道','channel',methods.map(m=>[m,m]),methods[0])+'<div class="note warn">本页不会生成收款链接或二维码，也不接收任何信用卡信息。</div>'+btn('预览订单','previewOrder()','primary full'))}
+function previewOrder(){payment={id:'ord_demo_'+(orders.length+1),method:$('channel').value,amount:Number($('pack').value)};modal('订单预览',kv('订单号',payment.id)+kv('模拟支付渠道',payment.method)+kv('服务包额度',money(payment.amount))+'<div class="note">确认后模拟渠道通知成功，向组织发放等值服务额度。本次演示无真实支付。</div><div class="right">'+btn('返回','checkout()')+btn('模拟支付成功','paid()','primary')+'</div>')}
+function paid(){if(!payment||!$('modal').open)return;orders.unshift({...payment,time:now()});payment=null;go('bill');msg('模拟订单已完成，组织额度已更新')}
+render()
+</script></body></html>
+

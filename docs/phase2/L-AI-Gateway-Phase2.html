@@ -1,0 +1,2437 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>L-AI Gateway · 二期商业化设计</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:#163042;font:16px/1.82 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;background:#f5f7f7}nav{position:fixed;top:0;bottom:0;width:264px;background:#102d3c;color:#fff;overflow:auto;padding:35px 14px}.mark{display:block;padding:0 12px 22px;font-weight:700;font-size:20px;letter-spacing:.01em}.mark small{display:block;color:#92ccc4;font-size:12px;margin:5px 0;letter-spacing:.10em}nav a{display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.55;text-decoration:none;color:#d1e5ea;padding:10px 12px;margin-bottom:2px;border-radius:6px}nav a:hover,nav a.active{background:#214856;color:white}em{font-style:normal;font-family:ui-monospace,monospace;font-size:13px;color:#8fdccc}main{margin-left:264px;padding:56px clamp(30px,5vw,110px) 94px;background:white;max-width:1580px;overflow-wrap:anywhere}h1,h2,h3{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(28px,3.7vw,48px);margin:12px 0 10px}h1+p{color:#677e88;font-size:14px;margin:0 0 28px}.label{font-size:12px;font-weight:bold;color:#087668;letter-spacing:.13em}h2{border-top:2px solid #d1dfe5;margin:64px 0 20px;padding-top:22px;font-size:clamp(22px,2.2vw,29px)}h2 i{font-weight:500;color:#007767;margin-right:14px;font-style:normal}h3{margin:34px 0 15px;font-size:20px;color:#135765}p,ul,ol{margin:13px 0}li{padding-left:5px;margin:10px 0}li::marker{color:#08776c;font-weight:bold}blockquote{padding:12px 22px;background:#eef8f5;border-left:4px solid #188477;margin:20px 0}blockquote p{margin:6px 0}a{color:#007066;text-underline-offset:3px;text-decoration-color:#99c9c2}main a:hover{color:#004c44;text-decoration:underline}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}.kpis a{background:#f3f7f9;color:#476271;border-radius:10px;font-size:14px;padding:12px 18px;text-decoration:none}.kpis b{font:600 30px/1.35 ui-sans-serif,Arial;color:#173848;display:block}
+.scroller{overflow-x:auto;margin:18px 0;border:1px solid #d8e2e7;border-radius:10px}table{min-width:650px;width:100%;font-size:14.5px;border-collapse:collapse;text-align:left;line-height:1.67}th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid #dfe7eb}tr:last-child td{border:none}th{background:#183d4c;color:#f4f8fb;text-align:left;white-space:nowrap}td:first-child{font-weight:600;color:#133b51;min-width:135px}tr:nth-child(even){background:#f5f9fa}tbody tr:hover{background:#ecf7f3}code,pre{font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}code{font-size:.9em;background:#edf3f6;color:#1c5269;border-radius:4px;padding:1px 4px}pre{background:#122f40;color:#e2eff5;padding:22px;border-radius:10px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}pre code{padding:0;color:inherit;background:none;font-size:inherit}figure{margin:24px 0}figcaption{font-weight:700;color:#126857}figure .scroller{padding:15px}svg{display:block;width:100%;min-width:720px}
+button{background:#006f62;cursor:pointer;border:0;padding:9px 15px;color:white;font-weight:600;border-radius:7px;font-size:14px}button:hover{background:#004d46}details{border-bottom:1px solid #dae4e6;padding:12px 0}summary{cursor:pointer}summary b{color:#00665d}details button{margin:14px 0 0}details pre{max-height:560px}summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #50a7e1}.sim{padding:26px 30px;border-radius:14px;background:#eff7f4;border:1px solid #badfd5;margin:24px 0}.sim h3{margin:10px 0 19px}.twocol{display:grid;grid-template-columns:repeat(2,1fr);gap:25px}.sim label,.sim .row{font-size:14px}.sim label b{float:right;color:#007667}.sim input{margin:12px 0;width:100%;accent-color:#007468}.bar{width:100%;background:#587d9a;height:14px;border-radius:10px;overflow:hidden;margin:3px 0 12px}.bar b{display:block;height:100%;background:#078574}.row{display:flex;justify-content:space-between}.row span:first-child{color:#067866}.row span:last-child{color:#335876}.score{background:white;border-radius:10px;padding:15px 18px;margin-top:22px;font-size:14px}.score strong{font-size:22px;color:#075d51}.sim small{display:block;margin-top:10px;color:#486b64}.sim p{font-size:14px}
+@media(max-width:970px){nav{position:static;width:100%;display:flex;align-items:center;white-space:nowrap;padding:9px}.mark{font-size:16px;padding:0 16px}.mark small{display:none}main{margin:0;padding:30px 4vw 70px}.kpis{gap:7px}.kpis a{padding:10px}.sim{padding:17px}}
+@media(max-width:600px){body{font-size:15px}.kpis{grid-template-columns:1fr 1fr}.twocol{grid-template-columns:1fr;gap:8px}ol,ul{padding-left:22px}pre{font-size:13px;padding:14px}h2{margin-top:42px}.score strong{font-size:18px}}
+@media print{nav,.kpis,button,input,details,#cards,#cards+p{display:none}body{font-size:10pt}main{margin:0;padding:0}.scroller{overflow:visible;border-radius:0}table{min-width:0;font-size:8.5pt}th,td{white-space:normal;padding:5px}th{color:#102e3c;background:#edf4f6}td:first-child{min-width:0}h2,h3,figure,tr,.sim{break-inside:avoid}h2,h3{break-after:avoid}h2{font-size:16pt;margin-top:30px}svg{min-width:0}pre{background:#f6f6f6;color:black}a{color:#164051}*{print-color-adjust:exact}}
+</style></head><body><nav><span class="mark">L-AI Gateway<small>02　商业化设计　/　2026</small></span><a href="#s01"><em>01</em>产品决策与范围</a><a href="#s02"><em>02</em>调研结果与选型依据</a><a href="#s03"><em>03</em>客户旅程与页面清单</a><a href="#s04"><em>04</em>平台架构与代码边界</a><a href="#s05"><em>05</em>用户、租户、权限与密钥</a><a href="#s06"><em>06</em>开放平台与五种接入</a><a href="#s07"><em>07</em>价格、权益与客户账</a><a href="#s08"><em>08</em>支付宝、微信和信用卡</a><a href="#s09"><em>09</em>路由产品与决策顺序</a><a href="#s10"><em>10</em>以贡献毛利为目标的线性规划</a><a href="#s11"><em>11</em>治理、安全与可运营性</a><a href="#s12"><em>12</em>工程排期与 Codex 执行</a><a href="#s13"><em>13</em>交付物和阅读索引</a><a href="#cards"><em>+</em>复制 Codex 提示词</a><a href="#lab"><em>↗</em>路由分配计算器</a></nav><main><div class="label">L-AI　 /　 PRODUCT &amp; ENGINEERING</div><h1 id="l-ai-gateway-二期商业化设计">L-AI Gateway 二期商业化设计</h1>
+<p><strong>版本 2.0 · 2026 年 12 月 28 日 · 产品、研发、运营、财务联合评审稿</strong></p>
+<div class="kpis"><a href="#s03"><b>5</b>调用入口</a><a href="#s08"><b>3</b>支付类型</a><a href="#s12"><b>28</b>开发任务</a><a href="#cards"><b>84</b>验收场景</a></div><blockquote>
+<p><strong>范围已确认</strong>　先忽略真实模型供应商接入和容量验证。模型使用合成数据与本地回环，支付按真实协议设计，以签名夹具和可用渠道测试环境验证。下述客户旅程描述产品目标，未发生实际消费。</p>
+</blockquote>
+<blockquote>
+<p><strong>立项目标</strong>　一个开发者能从官网注册，建立独立项目，拿自己的网关密钥调通模型，看到这笔调用的费用，并为下一次调用付费。一个企业能分配权限、控制每个应用的账单、限制数据地域。平台能把每笔客户消费、每次模型执行和每笔渠道收款核对清楚，在履行客户承诺的前提下提高贡献毛利。</p>
+</blockquote>
+<h2 id="s01"><i>01</i>产品决策与范围</h2>
+<p><strong>建议继续演进自有 Go 网关，独立建设控制台和开放平台。</strong> 用 New API 验证产品覆盖面，用飞书验证开发者路径，用 OpenRouter 和 RouteWise 验证渠道决策，用支付机构官方协议定义收款边界。保留 LQUIC H3 和 H2 统一业务入口。本期以本地模拟模型完成文本服务、五种接入、三类支付适配和功能验收，跨模型选择只在授权的模拟池中验证。二期无需更换一期传输层或同时重写多套代理。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>决策</th>
+<th>建议默认值</th>
+<th>改变默认值的触发条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>客群</td>
+<td>从已有应用和可明确预算的开发团队做付费内测，个人也有独立工作区</td>
+<td>面向不特定公众前完成内容治理、用户协议、主体与备案评估</td>
+</tr>
+<tr class="even">
+<td>核心商品</td>
+<td>指定逻辑模型按实际用量出售，给出单次上限，可购买不可转让的自营服务包，企业按合同月结</td>
+<td>预收款和渠道类目未获确认时，先用试用或经批准的后付费，禁止把换名当合规</td>
+</tr>
+<tr class="odd">
+<td>价格</td>
+<td>首发 CNY 客户价格，独立保留 USD 成本。是否含税由合同版本确定</td>
+<td>海外运营另设签约主体、卡收单、税务、数据地域和币种清单</td>
+</tr>
+<tr class="even">
+<td>模型</td>
+<td>固定模型及版本默认，同一版本多供应商，客户显式授权 auto 才能跨模型</td>
+<td>工具、图像、语音、嵌入按各自计费单位、能力与评测独立发布</td>
+</tr>
+<tr class="odd">
+<td>身份</td>
+<td>注册后个人租户和默认项目。团队支持邀请和企业单点登录，应用绑定项目服务账号</td>
+<td>代第三方用户执行时选 OAuth 委托授权，跨组织资源分享另行审查</td>
+</tr>
+<tr class="even">
+<td>自带密钥</td>
+<td>默认指用户在本站创建的网关 API Key，可用于试用和生产</td>
+<td>上游 BYOK 是可选的独立托管服务，必须有上游授权与密钥托管合同</td>
+</tr>
+<tr class="odd">
+<td>部署</td>
+<td>单写区 PostgreSQL + Go 模块化单体，控制面和数据面分进程，按事件异步建分析库</td>
+<td>根据主库锁等待、跨区要求及审计压力拆分，初版不引入分布式资金事务</td>
+</tr>
+<tr class="even">
+<td>盈利控制</td>
+<td>固定零售价，按约束分流，日看暂估贡献，账单到齐后回填实际贡献</td>
+<td>新套餐、价格或算法必须经过仿真、复核、灰度和可回滚发布</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="一期到二期的实际起点">一期到二期的实际起点</h3>
+<p>截至 2026-12-28，已在 <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/tree/ebc47111df1bd001d780d50be4e6687c96e457bf">main 快照 ebc4711</a> 逐一读取 G01–G20 的 20 份验收记录，明细见开发包 research/phase1.csv。已核对应用装配、认证、路由、恢复、SDK、压测和验收资料。上次关注的 <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G05-G07-regression-r2.md">G05–G07 第二轮报告</a> 已给出 G08 技术 GO。本方案认可一期开发完成，仍需单独验证生产条件。本次未重跑一期项目实库或付费联调。</p>
+<p><strong>一期结论与本期边界。</strong> <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/app/config.go">config.go</a> 的主上游要求回环地址，<a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/app/fallback.go">fallback.go</a> 的第二上游也要求回环并绑定 test-only。<a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G16.md">G16</a> 只有本机 smoke 证据，<a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G17.md">G17</a> 保留外部发布 NO-GO，真实账单、跨机容量和 24 小时稳定性均后置，不阻塞二期功能验收。<a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G19.md">G19</a> 完成工具协议边界验证，尚未接入 v1。不要把 API Key 发到公网后直接放开上游 URL。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>一期资产与依据</th>
+<th>保留</th>
+<th>二期扩展与迁移</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G04 认证、G08 H2、G13 H3、G18 可选 Envoy</td>
+<td>同一入口逻辑，原 API Key 及状态查询</td>
+<td>增加凭证目录与签名快照，旧 Key 先映射既有 tenant/project/principal，控制台独立域</td>
+</tr>
+<tr class="even">
+<td>G05、G09 预占、幂等、补差、outbox</td>
+<td>每次物理 attempt 单独控制上游成本及授权，未知费用保留</td>
+<td>增加客户级逻辑订单账、付款和清分。历史成本不转换为客户债务</td>
+</tr>
+<tr class="odd">
+<td>G06、G07、G12 上游、背压、安全切换</td>
+<td>确认发送授权、单写者、按事实完成结算</td>
+<td>每个入口统一调用同一执行引擎，归一用量及取消证据，平台不得为比价重复付费调用</td>
+</tr>
+<tr class="even">
+<td>G10 任务、G11 选路和配置</td>
+<td>任务预算与步次、候选过滤、熔断、版本快照</td>
+<td>新增商品、策略配额、质量证书和商业目标。原 task 金额单位不改</td>
+</tr>
+<tr class="odd">
+<td>G14 Go 客户端、G15–17 遥测、压测与演练</td>
+<td>原功能作为回归基线，补齐五端一致性</td>
+<td>新增开发者指标、客户争议追踪与版本矩阵。G19 工具能力和 G20 传输优化按本地验收实况启用</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>成功指标先采样再定门槛。</strong> 建议试点以新注册有效开发者 15 分钟内首个成功外部调用占比、首次付费转化、30 天付费组织留存、每千次合格请求贡献、可追溯收入占比为主。分别记录浏览器演示与外部调用，剔除测试租户、重复设备与内部流量。首个成功要求有效终点及可查账务，不能只计 HTTP 200。同步关注误扣、错租户、未知资金时长、投诉、按场景 TTFT 超标率与质量下降，防止用少服务或输出更多 Token 换取表面利润。</p>
+<h2 id="s02"><i>02</i>调研结果与选型依据</h2>
+<p><strong>调研边界。</strong> 复用一期 2026-12-18 的 221 条候选记录，其中 195 条归入网关与路由，其余为工具、历史、许可待核和示例。本轮针对商业化关键路径补查产品文档、源码仓库、论文、工程文章、作者公开帖和监管原文。开发包 research 目录给出逐项目快照、原始链接和核验方法。样本包括源码可见及许可待核条目，不能等同于全部可商用开源软件。GitHub、论文和社交平台均无可证明完整的全量清单，未对 221 项逐个重新部署或做安全审计。</p>
+<h3 id="竞品和组件分别解决什么">竞品和组件分别解决什么</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>参考项目</th>
+<th>观察到的做法</th>
+<th>在本项目的落地与取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/songquanpeng/one-api">One API</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/QuantumNous/new-api">New API</a></td>
+<td>用户、渠道、令牌、模型价格、用量、控制台与余额运营</td>
+<td>学习从注册到调用的最短路径。渠道组、租户权限、价目版本拆开，避免一个分组同时决定可见性、折扣和路由</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.newapi.pro/zh/docs/guide/feature-guide/user/token">New API 密钥</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.newapi.pro/zh/docs/guide/feature-guide/user/playground">游乐场</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.newapi.pro/zh/docs/guide/console/settings/payment-settings">支付</a></td>
+<td>Key 限额、IP、模型限制，浏览器试用与支付配置</td>
+<td>形成独立项目页面和可追踪消费，长期密钥只显示一次。本文不搬运其 UI、图标或实现，参阅<a target="_blank" rel="noopener noreferrer" href="https://github.com/QuantumNous/new-api-docs/blob/main/docs/wiki/project-introduction.md">许可说明</a></td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/Wei-Shaw/sub2api/blob/main/docs/PAYMENT.md">Sub2API</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/MartialBE/one-hub">One Hub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/deanxv/done-hub">Done Hub</a></td>
+<td>支付、账户、渠道与管理产品的不同组合</td>
+<td>借鉴订单限额与运营视图。只纳入明确可用于当前业务的上游商业 API，排除个人订阅池和账号凭证倒卖</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.litellm.ai/docs/proxy/identities_and_budgets">LiteLLM</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/maximhq/bifrost">Bifrost</a></td>
+<td>多团队、虚拟密钥、预算治理与模型接入</td>
+<td>一把密钥只绑定一个项目服务身份，同一账户下多把 Key 共用父预算，不把每个预算层都加总为收入</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/looplj/axonhub">AxonHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/Portkey-AI/gateway">Portkey</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/theopenco/llmgateway">LLM Gateway</a></td>
+<td>请求追踪、策略、网关与公共模型服务的结合</td>
+<td>显示选路原因与失败阶段，默认不保存 prompt。用户只见自己费用和合同承诺，采购价及供应商账户留在运营域</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/APIParkLab/APIPark">APIPark</a> · <a target="_blank" rel="noopener noreferrer" href="https://higress.cn/docs/ai/scene-guide/multi-proxy">Higress</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/Kong/kong">Kong</a></td>
+<td>API 发布、代理、认证与策略治理</td>
+<td>管理接口与推理接口分区，边缘处理连接与粗限流，计价与发送授权归引擎。避免多个网关层各自重试</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai/docs/guides/routing/provider-selection">OpenRouter</a> · <a target="_blank" rel="noopener noreferrer" href="https://developers.cloudflare.com/ai-gateway/features/routing/dynamic-routing/">Cloudflare</a></td>
+<td>价格、吞吐、延迟、回退、比例路由等产品控制</td>
+<td>将偏好、硬约束、平台优化分开。用户锁定模型及地域的条件不能被收益评分覆盖。两者作为商业产品对照</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/lm-sys/RouteLLM">RouteLLM</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/vllm-project/semantic-router">vLLM Semantic Router</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/HarvardMadSys/RouteWise">RouteWise</a></td>
+<td>偏好选模、语义决策、同模型供应商优化</td>
+<td>近期用后者的容量思想。只有授权 auto 的客户才评估语义特征，禁默认将客户正文发给外部分类器</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://openmeter.io/docs/metering/events/usage-events">OpenMeter</a> · <a target="_blank" rel="noopener noreferrer" href="https://getlago.com/docs/v2/guide/events/retrieve-usage">Lago</a></td>
+<td>用量事件、聚合、账单查询</td>
+<td>输出兼容的用量事件给外部报表或账单系统，在线预占仍由同一 PG 事务负责。接入外部计量工具不创建第二个余额权威</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.keycloak.org/docs/26.6.4/server_admin/index.html">Keycloak</a> · <a target="_blank" rel="noopener noreferrer" href="https://openfga.dev/docs/modeling/organization-context-authorization">OpenFGA</a></td>
+<td>身份联合、组织上下文和关系授权</td>
+<td>登录与 MFA 交给成熟 IdP，业务归属由本地数据库校验。复杂组织共享出现后再引入关系授权服务</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://open.feishu.cn/document/introduction-2?lang=zh-CN">飞书开放平台</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/workbench/overview">Stripe Workbench</a></td>
+<td>文档、凭证上下文、示例、调试与事件排查</td>
+<td>让开发者从文档页直接完成鉴权、试跑、复制和按 request_id 排查。保留付费前的金额与环境提示</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>决策。</strong> 现有项目已经承担底层收敛和未知状态恢复。二开另一套网关会同时引入两套权限、价格与重试语义。优先复用协议 SDK、IdP 和文档渲染组件。导入依赖时冻结提交和 SPDX 清单，检查源码许可、商用条款、品牌限制、企业版目录及传递依赖。</p>
+<h3 id="研究如何改变实现">研究如何改变实现</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>原始资料</th>
+<th>可借鉴点</th>
+<th>必须补的工程证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2305.05176">FrugalGPT</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2406.18665">RouteLLM</a></td>
+<td>级联与基于偏好的模型选择</td>
+<td>级联会引入额外模型调用，二期默认禁用。离线对 auto 做收益和质量前沿评估</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2510.00202">RouterArena</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2608.06867">LLMRouter</a></td>
+<td>统一比较路由方法、开销及鲁棒性</td>
+<td>加入中文客服、代码、长上下文、多步任务和最坏分桶。公开榜单无法替代本平台流量</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2609.37902">同模型市场差异 FACET</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2605.02821">API 供应商差异研究</a></td>
+<td>同名模型的量化、模板、假设与实现可能不同</td>
+<td>逐地区、部署、版本验质。质量证书有失效时间，上游变更先下线再复测</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://realtmxi.github.io/files/2027-eurosys-routewise.pdf">RouteWise 公开稿</a> · <a target="_blank" rel="noopener noreferrer" href="https://systems.seas.harvard.edu/seminar/2026-08-31-haoran-ni/">Harvard 研讨</a></td>
+<td>按量、配额、并发订阅的容量具有机会成本</td>
+<td>这是标有 EuroSys 2027 的公开稿。借鉴规划方法，不声称会议已举行，不直接采用并发备份请求</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/chen26ft.html">Online Linear Programming for Multi-Objective Routing</a></td>
+<td>在线对偶更新和稀缺资源价格</td>
+<td>原文研究推理解码 worker，公网 API 需要重建 RPM、TPM、合同和成功率约束</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.07500">Three Types of Cost-Aware LLM Routing</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2606.19376">SLARouter</a></td>
+<td>区分边际、单次和全局预算，稀疏满意度反馈</td>
+<td>质量标签受客户选择偏差影响，未评分不标成满意。单次上限是硬条件</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/">OpenRouter 路由重构</a> · <a target="_blank" rel="noopener noreferrer" href="https://llmgateway.io/blog/llm-routing-carriers-guide">LLM Gateway 渠道指南</a></td>
+<td>观察实际总价、预热缓存、首字与吞吐</td>
+<td>避免用最低输入单价排名。共享容量下用隔离池或分时间段交替策略，记录污染因素</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/posts/yifan-lu-471611241_excited-to-share-our-new-work-routerarena-activity-7394057031269351424-7nOK">Yifan Lu 作者帖</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/posts/jiarong-xing-8b16a2160_llm-machinelearning-ai-activity-7467599875707179008-3Y8h">Jiarong Xing 作者帖</a></td>
+<td>从成本、鲁棒性和基准讨论定位研究</td>
+<td>两篇均指向 RouterArena，不算两份独立实验。可复核公开帖和工程博客作为推文来源，未能核验的 X 与公众号转载不作证据</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://blog.cloudflare.com/code-mode-mcp/">Cloudflare MCP 工程文章</a> · <a target="_blank" rel="noopener noreferrer" href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP 协议演进</a></td>
+<td>控制工具暴露面、适配协议演进</td>
+<td>MCP 工具白名单按需发现，支付、密钥管理、提权工具默认不暴露</td>
+</tr>
+</tbody>
+</table></div>
+<p>论文中报告的收益不能外推到本项目。本方案的价格、容量和收益均为可运行的合成算例，未使用真实业务请求。</p>
+<h2 id="s03"><i>03</i>客户旅程与页面清单</h2>
+<p>先把客户旅程走通。开发者从模型页点击试用，可选择“无需密钥的离线演示”或“我的项目”。后者需登录、选择当前组织和项目，切换已有 Key 对应身份或创建试用 Key，预览最高费用和扣费来源，发送后呈现首字、用量、请求号及本次费用。一键生成代码，同一请求能在项目页、账单页和受权支持工单追溯。本期“成功”指合成供应商返回与模拟消费，页面明确标记，不承诺真实推理。</p>
+<h3 id="页面与操作">页面与操作</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>站点与建议前端路径</th>
+<th>用户看到和可以操作的内容</th>
+<th>关键约束与失败状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>官网 <code>/</code>、<code>/pricing</code></td>
+<td>产品能力、快速接入、服务条款、价格计算器、状态页、企业联系、登录注册</td>
+<td>区分沙箱与商用规划。价格引用同一商品版本，过期则刷新</td>
+</tr>
+<tr class="even">
+<td>模型市场 <code>/models/:slug</code></td>
+<td>上下文、输出限制、版本、模态、工具能力、地域、计价、适配协议、示例</td>
+<td>区分模拟指标与实测指标，显示统计窗口和样本数。未授权能力不可调用</td>
+</tr>
+<tr class="odd">
+<td>公开项目主页 <code>/showcase/:slug</code></td>
+<td>项目可独立拥有品牌介绍、使用说明、模型与文档入口、联系客服</td>
+<td>默认私有，所有者选择发布字段、预览后上线，可撤回。公开 URL 不暴露内部 ID、Key、成员、余额、用量</td>
+</tr>
+<tr class="even">
+<td>账户 <code>/me/profile</code>、<code>/me/security</code></td>
+<td>头像、昵称、邮箱、手机号、通知语言、设备会话、MFA、绑定、导出和注销申请</td>
+<td>变更邮箱二次验证，注销前移交组织和未结事项，保留依法应存凭证</td>
+</tr>
+<tr class="odd">
+<td>组织 <code>/org/:t</code></td>
+<td>企业资料、认证状态、组织切换、邀请、移除、角色和 SSO</td>
+<td>显式切换上下文、清空旧缓存，不能移除最后一位所有者</td>
+</tr>
+<tr class="even">
+<td>项目中心 <code>/org/:t/projects</code></td>
+<td>创建、克隆不含秘密的配置、按环境归档、限额和异常筛选</td>
+<td>开发、测试、生产使用分离的项目与凭证，不允许一键复制生产密钥</td>
+</tr>
+<tr class="odd">
+<td><strong>独立项目页</strong> <code>/org/:t/p/:p</code></td>
+<td>项目首页、应用、用量、预算、成员、密钥、路由、日志、配置、审计及快捷调试</td>
+<td>单独深链接和权限校验。打开外租户链接返回 404，项目归档阻断新发送，保留历史</td>
+</tr>
+<tr class="even">
+<td>应用与服务账号 <code>…/apps</code></td>
+<td>每个应用有负责人、环境、调用身份、允许模型、回调域、授权范围和状态</td>
+<td>成员离职，个人授权失效，服务账号移交或暂停，禁止孤儿凭证</td>
+</tr>
+<tr class="odd">
+<td>密钥 <code>…/keys</code></td>
+<td>前缀、用途、模型、IP/CIDR、RPM、TPM、并发、月限额、到期、最后使用、轮换与吊销</td>
+<td>只显示新密钥一次。复制失败重建，历史不可查明文，无权限只能看审批结果</td>
+</tr>
+<tr class="even">
+<td>调试台 <code>/open/explorer</code></td>
+<td>左边选接口与身份，中间配置 JSON/结构化参数，右边显示代码、SSE、响应头、计价明细</td>
+<td>演示与项目模式分离。切换项目清空所有旧输入，调试默认不保存正文</td>
+</tr>
+<tr class="odd">
+<td>开放平台 <code>/open/docs</code></td>
+<td>五分钟指南、SDK 版本、API 参考、CLI、MCP、WS、错误码、变更日志、Webhook 调试</td>
+<td>每个示例链接调试台，错误码落到具体处理步骤，不在分享链接附带凭证</td>
+</tr>
+<tr class="even">
+<td>追踪 <code>…/requests/:id</code></td>
+<td>时间线含接入、准入、供应商尝试、首内容、终点、交付、待核、冲正</td>
+<td>不展示上游密钥、正文与其他租户信息，纠纷可生成脱敏工单</td>
+</tr>
+<tr class="odd">
+<td>费用 <code>/org/:t/billing</code></td>
+<td>付费与赠送剩余、冻结、待核、余额预警、用量明细、预算、按项目筛选、导出</td>
+<td>汇总可能晚于在线账本，显示数据水位，可用额从权威余额读取</td>
+</tr>
+<tr class="even">
+<td>订单、退款、发票 <code>…/billing/orders</code></td>
+<td>商品确认、支付选择、扫码或跳转、等待、查询、续费、发票申请、原路退款</td>
+<td>刷新不会重复发权益，退款处理中展示冻结份额，争议订单分开</td>
+</tr>
+<tr class="odd">
+<td>运营台 <code>/ops</code></td>
+<td>租户风控、模型版本、成本价、销售价、策略仿真、发布审批、运营指标、渠道状态</td>
+<td>与客户域隔离，配置草稿双人复核，客服无法改余额或看密钥</td>
+</tr>
+<tr class="even">
+<td>财务工作台 <code>/ops/finance</code></td>
+<td>收款、发放、消费、退款、拒付、发票、差错队列和调整凭证</td>
+<td>录入与审批分人，任何调整通过冲正，不直接更新余额</td>
+</tr>
+<tr class="odd">
+<td>服务与通知 <code>/support</code></td>
+<td>按请求或订单提工单、消息中心、预算预警、服务降级通知、状态订阅</td>
+<td>限制附件与导出权限，不要求用户发送完整 Key 或原始对话</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="项目首页如何组织">项目首页如何组织</h3>
+<p>页头固定组织、项目、环境、当前身份、可用余额和环境标识。首屏四个数字显示调用量、消费、待核金额、成功率，折线图可切到首字 P95、Token/s、单位请求成本。新项目没有数据时展示“创建凭证 → 调试 → 复制代码 → 查询请求”，不填伪造的历史流量。生产敏感变更展示影响的应用及恢复方式。表格按游标翻页，筛选项写入地址栏时排除秘密、正文和个人信息。</p>
+<p><strong>首发定价产品建议。</strong> 试用赠送限定额度，限定可用模型与到期日，不可提现。开发者按量、团队共享购买服务量并按项目分摊、企业审批月结和独立 SLO。单位售价、折扣、税费、赠送、续费、退费与违约条件由财务发布，初期不做自动续费。企业还可购买专属路由、审计导出、SSO、私有部署支持。不可将供应商 Key 直接作为商品。</p>
+<h2 id="s04"><i>04</i>平台架构与代码边界</h2>
+<figure><figcaption>图 1　调用、配置和交易如何汇合</figcaption><div class="scroller"><svg role="img" aria-label="图 1　调用、配置和交易如何汇合" viewBox="0 0 870 380" xmlns="http://www.w3.org/2000/svg"><path d="M134 63 V83.5 H134 V99" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M129 96l5 8 5 -8" fill="#728997"/><path d="M435 63 V83.5 H435 V99" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 96l5 8 5 -8" fill="#728997"/><path d="M736 63 V83.5 H736 V99" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 96l5 8 5 -8" fill="#728997"/><path d="M435 157 V182.0 H435 V202" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 199l5 8 5 -8" fill="#728997"/><path d="M435 157 V182.0 H736 V202" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 199l5 8 5 -8" fill="#728997"/><path d="M736 157 V182.0 H736 V202" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 199l5 8 5 -8" fill="#728997"/><path d="M435 260 V282.5 H435 V300" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 297l5 8 5 -8" fill="#728997"/><path d="M736 260 V282.5 H736 V300" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 297l5 8 5 -8" fill="#728997"/><g transform="translate(8 10)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">控制台与运营台</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">项目、成员、密钥、运营</text></g><g transform="translate(309 10)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">开放平台 · 五种入口</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">API · SDK · CLI · WS · MCP</text></g><g transform="translate(610 10)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">支付宝 · 微信 · 信用卡</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">测试通知、补查、对账单</text></g><g transform="translate(8 104)"><rect width="252" height="53" rx="9" fill="#d7f1ea"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#035549">控制面</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#035549">认证、权限、商品、策略审批</text></g><g transform="translate(309 104)"><rect width="252" height="53" rx="9" fill="#17384a"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#f8fafb">统一执行引擎</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#f8fafb">鉴权、幂等、候选、双预占</text></g><g transform="translate(610 104)"><rect width="252" height="53" rx="9" fill="#d7f1ea"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#035549">交易服务</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#035549">验签、订单、履约、退款</text></g><g transform="translate(8 207)"><rect width="252" height="53" rx="9" fill="#fbeeda"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#824214">商业规划器</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#824214">合成需求、LP、版本化份额</text></g><g transform="translate(309 207)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">本地模拟渠道</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">受控执行、计量与取消</text></g><g transform="translate(610 207)"><rect width="252" height="53" rx="9" fill="#17384a"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#f8fafb">PostgreSQL 主库</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#f8fafb">客户账、成本、权益、事件</text></g><g transform="translate(309 305)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">执行证据</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">独立接收记录、合成账单</text></g><g transform="translate(610 305)"><rect width="252" height="53" rx="9" fill="#d7f1ea"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#035549">对账与恢复 Worker</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#035549">待核、差错、人工复查</text></g><path d="M260 130H309" stroke="#528879" stroke-width="2" stroke-dasharray="4 3"/><path d="M301 125l8 5 -8 5" fill="#528879"/><path d="M561 331H610" stroke="#528879" stroke-width="2" stroke-dasharray="4 3"/><path d="M602 326l8 5 -8 5" fill="#528879"/><path d="M134 207V158" stroke="#528879" stroke-width="2"/><path d="M129 166l5 -8 5 8" fill="#528879"/></svg></div></figure>
+<p><strong>代码布局建议。</strong> 保留现有仓库。生产架构与本期模拟上游共用接口，开关按环境隔离。鉴权、发送、用量、计费只能有一个权威实现。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>组件</th>
+<th>建议实现</th>
+<th>权威数据与故障处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>门户和文档</td>
+<td>React + TypeScript，公开页静态生成，交互式文档可用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/scalar/scalar">Scalar</a></td>
+<td>文档由契约构建，禁公共第三方脚本采集带密钥的调试页</td>
+</tr>
+<tr class="even">
+<td>项目控制台与运营台</td>
+<td>两套入口、共享设计组件和 API 类型。建议 React + Vite + Ant Design 或同等方案</td>
+<td>各自独立 Cookie 域、CSP、授权策略，前端隐藏不能替代服务端鉴权</td>
+</tr>
+<tr class="odd">
+<td>控制面</td>
+<td>Go，账号、组织、项目、应用、授权、目录、策略、发布和审核</td>
+<td>写 PostgreSQL。用 IdP 完成认证，本地校验组织关系。禁每个 Token 回源登录服务</td>
+</tr>
+<tr class="even">
+<td>数据面</td>
+<td>原 H2/H3 Handler、路由器、统一引擎、SSE、WS 适配、MCP 服务</td>
+<td>认证主体 → 幂等 → 策略 → 双预占 → 唯一发送 → 计量 → 持久化 → 交付。执行中禁止改价</td>
+</tr>
+<tr class="odd">
+<td>商业服务</td>
+<td>交易、权益、客户账、费率、退款、对账。逻辑模块分开，账务参与同库事务</td>
+<td>PostgreSQL 16 主库，数据完整性优先。资金依赖不可用时拒绝新的付费请求，恢复时不重发模型</td>
+</tr>
+<tr class="even">
+<td>异步处理</td>
+<td>扩展现有 worker 与 outbox，按事件类型分队列</td>
+<td>有界重试和死信，消费端业务键去重。回调接收、银行清分及分析独立，从暂停点续跑</td>
+</tr>
+<tr class="odd">
+<td>临时状态</td>
+<td>Redis 可选，存项目级软限流、配额分片、单次短票和撤销通知</td>
+<td>丢缓存不能恢复已撤销 Key，不能放大硬余额。不同用途分开失效策略</td>
+</tr>
+<tr class="even">
+<td>商业规划器</td>
+<td>离线 Python + HiGHS 参考，线上 Go 只消费版本化结果</td>
+<td>策略生效前校验完整性，过期回退到已校验的 G11 排序。规划器不在推理请求链路上</td>
+</tr>
+<tr class="odd">
+<td>分析与审计</td>
+<td>首期 PG 只读聚合，按量增设 ClickHouse。OpenTelemetry、Prometheus，审计只追加</td>
+<td>低基数业务维度，脱敏 trace_id 关联详细记录。分析延迟不影响余额</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="与现有代码结合">与现有代码结合</h3>
+<ol type="1">
+<li><strong>认证改造。</strong> 在 <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/internal/auth/store.go">现有 auth.Store</a> 之外提供凭证目录，保留 Issue、Lookup、Active 和 Allows 语义。静态授权导入不可逆摘要，按现有三元主体核验。禁止凭旧明文重新批量建 Key。</li>
+<li><strong>装配改造。</strong> 原配置绑定静态项目和样例部署。以认证得出的 tenant、project、policy_version 选取不可变策略对象，项目覆盖项引用共享渠道对象。同一物理池的全局额度与熔断在各租户间共享，租户预算、凭据、健康异常分类独立。禁止每个项目复制一份完整供应商容量。</li>
+<li><strong>执行改造。</strong> 保留单请求 Pin、尝试 Claim、临发前 Acquire、流式唯一写者及最终 Delivery。把零售冻结与成本冻结放进同一事务服务。结算后补充交付事实不得触发第二次记账。支付渠道仅处理服务订单，绝不直接调用模型或改变已有用量。</li>
+<li><strong>配置发布。</strong> 草稿 → 语义校验 → 历史回放 → 复核 → 影子 → 试点租户 → 扩大 → 归档。每版包含租户、商品、策略、端点、价目、发布时间和兼容版本。节点应答后才给该节点带版本的请求，紧急撤销与普通配置分离，旧版本无法恢复撤销权限。</li>
+<li><strong>模拟上游。</strong> 保留 loopback 与 test-only 限制，使用两个以上可控服务端和独立接收日志，能注入延迟、首字慢、未知用量、断流、重复回执、价格变动及合成账单。LP 的容量参数只用于仿真，不做真实渠道接入、容量认证或长稳测试。</li>
+</ol>
+<h2 id="s05"><i>05</i>用户、租户、权限与密钥</h2>
+<p><strong>资源层级。</strong> 一个用户可加入多个租户。租户等同组织，拥有计费主体、项目、成员、合同和数据策略。项目拥有应用、服务账号、Key 和路由偏好。程序调用以服务账号为 principal，创建人用于审计，轮换 Key 不改变幂等身份。个人调试使用项目内个人 principal，不能冒用服务账号。一个服务账号不跨项目。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>典型角色</th>
+<th>组织与项目</th>
+<th>密钥与调用</th>
+<th>账务与数据</th>
+<th>限制</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Owner</td>
+<td>移交、归档、成员和角色</td>
+<td>可授予项目权限</td>
+<td>合同和预算审批</td>
+<td>最后一人不可自行退出，无权查看历史密钥</td>
+</tr>
+<tr class="even">
+<td>OrgAdmin</td>
+<td>建项目、邀请、管理成员</td>
+<td>授予项目管理权，无默认数据面令牌</td>
+<td>汇总额度</td>
+<td>无所有权转移、默认无退款权</td>
+</tr>
+<tr class="odd">
+<td>ProjectAdmin</td>
+<td>指定项目、应用及成员</td>
+<td>签发及吊销本项目 Key</td>
+<td>项目用量、预算分配</td>
+<td>上限不超过租户与合同，禁止向别的项目授权</td>
+</tr>
+<tr class="even">
+<td>Developer</td>
+<td>查看被授予的项目</td>
+<td>默认调试和受限沙箱 Key，生产另授</td>
+<td>查看授权请求元数据</td>
+<td>不查看采购价、付款方身份或其他应用</td>
+</tr>
+<tr class="odd">
+<td>BillingAdmin</td>
+<td>财务资料</td>
+<td>不授予推理</td>
+<td>订单、发票、账单、申请退款</td>
+<td>不能复核自己发起的退款</td>
+</tr>
+<tr class="even">
+<td>Auditor / Viewer</td>
+<td>指定资源只读</td>
+<td>只看前缀和授权摘要</td>
+<td>按范围看审计或聚合</td>
+<td>导出另行授权，不能读取正文</td>
+</tr>
+<tr class="odd">
+<td>ServiceAccount</td>
+<td>一个项目一个身份</td>
+<td>chat.invoke、requests.read、tasks.manage 等按需</td>
+<td>只查授权范围</td>
+<td>禁调用控制面和财务接口</td>
+</tr>
+<tr class="even">
+<td>平台客服、渠道、财务、风控</td>
+<td>独立运营域</td>
+<td>工单临时只读、渠道配置与审批分离</td>
+<td>变更留凭证</td>
+<td>禁默认全租户模拟登录，紧急访问限时、双批和回查</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="生命周期与授权算法">生命周期与授权算法</h3>
+<ul>
+<li><strong>开通。</strong> 注册 → 验证邮箱或手机 → 同意版本化条款 → 创建个人租户及默认项目 → 发试用权益。唯一绑定由 issuer 与 subject 确定，合并身份要求双方重新验证。企业邀请令牌存摘要、绑定邮箱和目标角色、限时单次使用。离职、冻结、设备丢失、SSO 撤权均撤销对应会话和个人凭证。</li>
+<li><strong>会话。</strong> 浏览器通过 BFF 使用 HttpOnly、Secure、SameSite Cookie，敏感写入加 CSRF 和来源校验。登录密码、MFA、恢复码、企业 OIDC/SAML 首选成熟 IdP。组织切换重算有效角色，关键操作重新验证。OAuth 客户端用精确回调地址、PKCE 与短期授权，参考 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc9700">RFC 9700</a>。</li>
+<li><strong>鉴权。</strong> 先验凭证和组织成员有效性，再绑定资源所属组织与项目。角色允许动作取并集后，分别与租户合同、项目策略、应用权限、Key scope、地域、IP、环境、时效取交集，显式拒绝优先。生效额度逐层独立检验，不能简单相加。对每个对象读写、批量导出、长连接新消息和异步任务重复核对。无有效凭证 401，已知动作禁止 403，不可见资源 404。</li>
+<li><strong>数据隔离。</strong> 关键表含 tenant_id 和 project_id，组合外键防跨域关联。PG 运行账号不持表所有权或 BYPASSRLS，必要时 FORCE RLS，事务内 SET LOCAL 上下文，避免池化污染。紧急运维与跨组织对账独立角色。对象存储路径、搜索索引、缓存键、下载短链和事件消费都要带租户范围。参考 <a target="_blank" rel="noopener noreferrer" href="https://www.postgresql.org/docs/16/ddl-rowsecurity.html">PostgreSQL 16 RLS</a>。</li>
+<li><strong>密钥。</strong> 沿用一期 prefix.secret 与 32 字节随机秘密，保存前缀、完整高熵凭据摘要、主体、权限、过期时间和版本，使用常量时间比较。创建时仅返回一次，Cache-Control: no-store，前端禁埋点与缓存。创建请求丢响应后按操作 ID 查看前缀，撤销后重新签发，禁止回放明文。新旧前缀可限时重叠，确认切流后吊销旧密钥。密钥与 OAuth access token、后台 session、上游密钥分别管理。</li>
+<li><strong>撤销。</strong> DB 提交撤销与事件，节点推送失效并定期对齐版本，排队后、发包前复查。紧急禁用使用权威版本栅栏，版本过旧或失联则拒绝新授权。事务已授予的一次发送若在用则尽力取消并据实结算，不承诺撤回已送达的请求。试点验收模拟消息丢失、节点重启和双 Key 并发，持久吊销后不能通过旧快照重新签发。</li>
+<li><strong>审计。</strong> 记录 actor、effective_principal、资源、动作、脱敏差异、来源、审批人、request_id 和时间。密钥、Token、浏览器 Cookie、聊天正文和工具实参不写常规日志。审计导出带授权范围与有效期。留存政策按主体、用途与合同配置，注销时分离个人资料和必要财务记录。</li>
+</ul>
+<h2 id="s06"><i>06</i>开放平台与五种接入</h2>
+<p><strong>一个公开目录，一组开发者身份，一套费用与错误语义。</strong> 每个接口页提供用途、前置权限、可用项目、请求和响应 schema、流式事件、金额假设、版本、限流、错误处理、调试和反馈。仿照<a target="_blank" rel="noopener noreferrer" href="https://open.feishu.cn/document/tools-and-sdks/api-explorer-guide">飞书 API Explorer</a>将身份、调试结果和示例放在同一页，支付和用量问题直接跳到该次操作的脱敏详情。</p>
+<h3 id="用自己的-api-key-试用">用自己的 API Key 试用</h3>
+<ol type="1">
+<li>开发者先选择“沙箱”。未登录用户可离线演示，登录后可在项目创建限额 Key。已持有本站 Key 的用户可显式粘贴到无第三方脚本的专用调试页，仅保留在内存，直接请求限定网关域。跨域只允许登记的精确来源，不在 URL、localStorage、分析、回放、分享地址或错误栈留下 Key。</li>
+<li>另一种模式是登录后选择授权身份，由后端签发一次性短授权，显示操作者和计费项目。只存摘要的历史 Key 无法“从数据库取回”代签。短授权权限不得高于实际操作者、项目、应用和选中授权的交集。服务账户委托须单独授权与审计。</li>
+<li>调试台先请求目录，按模型展示可用能力。使用 <code>POST /gw/v1/quotes</code> 返回当前价目和输入假设，如预计最高 0.050 元。正式调用由服务端重新算上界。若与确认的版本或最高额不符，要求重新确认，建议以独立短期授权绑定摘要、上限和版本，保留原 v1 严格正文。</li>
+<li>发送后并排展示 request_id、首字时间、耗时、输入/输出、最高冻结、实际收费、是否待核、重试建议。复制代码仅含环境变量和占位符，点击“重新生成”明确另计费，“查这一次”只读取原请求，不重复发包。</li>
+<li>如果“自己的 Key”还包括上游 BYOK，单独定义凭据托管、客户采购和平台服务费。二期只设计引用与合成样例。上游密钥只进独立密钥管理服务，不给前端、日志和模型，不得静默改用平台付费凭据。参考 <a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai/docs/guides/overview/auth/byok">OpenRouter BYOK</a>。</li>
+</ol>
+<h3 id="五端共享协议">五端共享协议</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>入口</th>
+<th>对外形态与最小功能</th>
+<th>认证、计量和异常边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HTTP API</td>
+<td><code>GET /v1/models</code>、<code>POST /v1/chat/completions</code>、<code>POST /gw/v1/quotes</code>、一期任务与查询接口</td>
+<td>Bearer 网关 Key，写入使用 Idempotency-Key，支持 JSON 和 SSE。v1 仅声明已验收文本子集</td>
+</tr>
+<tr class="even">
+<td>SDK</td>
+<td>延续 Go，扩 Python 和 TypeScript。支持同步、异步、流、取消、查询、用量与请求号</td>
+<td>生成类型后手写流、超时和恢复逻辑。默认禁隐式重试，版本矩阵与示例测试通过后发布</td>
+</tr>
+<tr class="odd">
+<td>CLI</td>
+<td><code>lai login</code>、<code>lai project use</code>、<code>lai models</code>、<code>lai quote</code>、<code>lai chat</code>、<code>lai request get</code>、<code>lai doctor</code>，支持 --json</td>
+<td>交互登录走本地回调 PKCE 或 <a target="_blank" rel="noopener noreferrer" href="https://www.rfc-editor.org/rfc/rfc8628">设备授权</a>，CI 用短期凭证或受限 Key。仅从安全存储/环境读取，不把秘密写入命令历史</td>
+</tr>
+<tr class="even">
+<td>MCP</td>
+<td><code>/mcp</code> 远程 Streamable HTTP 和本地 <code>lai mcp serve</code> stdio，输出工具描述、元数据和受限结果</td>
+<td>远程 OAuth 以资源和用户授权，本地桥接使用项目 Key。生成需额度和明确授权，JSON-RPC id 不替代幂等键</td>
+</tr>
+<tr class="odd">
+<td>WebSocket</td>
+<td><code>wss://api.example.com/gw/v1/ws</code> 文本多路请求、流式增量、取消、用量、终态</td>
+<td>服务端客户端用 Authorization，浏览器先领短票。每次 create 独立鉴权、预占、计费，不按连接扣费</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>原契约调用样例。</strong> 在已隔离的开发环境配置 <code>GW</code> 和 <code>GW_KEY</code>。下列使用一期已定义的 Chat 字段，扩展端点与 SDK 示例为待实现目标。示例是虚构输入，费用演算使用独立的固定计量夹具。</p>
+<pre class="bash"><code>op=$(python3 -c &#39;import uuid; print(uuid.uuid4())&#39;)
+curl -i -N --max-time 30 &quot;$GW/v1/chat/completions&quot; \
+  -H &quot;Authorization: Bearer $GW_KEY&quot; -H &quot;Idempotency-Key: $op&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;model&quot;:&quot;chat-standard&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;写一句项目摘要&quot;}],&quot;max_completion_tokens&quot;:500,&quot;stream&quot;:true}&#39;</code></pre>
+<p>操作开始前持久化 op，响应头取得 X-Request-Id。408、丢连接或下游取消后，先查询 <code>GET /gw/v1/requests/{request_id}</code>。无 request_id 时按一期同键同体恢复规约操作，禁生成新键盲发。409 同一操作指向已有请求，异摘要冲突不重放。400/422 修正参数，401 换凭据，403 申请权限，429 按错误码区分预算和临时限流，503/504 先判是否可能执行。对第三方 SDK 明示不支持项，参考 <a target="_blank" rel="noopener noreferrer" href="https://github.com/openai/openai-python#retries">OpenAI Python 重试说明</a>，关闭底层自动 POST 重试。</p>
+<p><strong>跨端幂等。</strong> 同租户、项目、稳定主体、逻辑操作和业务键构成唯一范围，统一规范化模型、消息、任务关联、stream 等原合同字段后比较摘要。同一业务从 CLI 转到 SDK 查状态时使用同一授权范围，绝不通过浏览器给另一个用户提升查询权。不同授权身份或不同正文不承诺自动去重。SDK 设置总截止时间，收到首段后不得跨路拼接。错误与退出码对齐所有语言，规范使用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenAPITools/openapi-generator">OpenAPI Generator</a> 生成基础类型、<a target="_blank" rel="noopener noreferrer" href="https://github.com/asyncapi/spec">AsyncAPI</a> 描述异步帧。</p>
+<h3 id="mcp-设计边界">MCP 设计边界</h3>
+<ul>
+<li>按 <a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">MCP 2026-07-28 变更</a> 固定版本，提供 server/discover，按请求传协议与客户端元信息。旧版客户端的 initialize 握手独立适配，对照 <a target="_blank" rel="noopener noreferrer" href="https://github.com/modelcontextprotocol/go-sdk">Go SDK</a> 做版本兼容测试。HTTP 授权依照<a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">官方规范</a>，发布受保护资源元数据，核对签发方、受众、资源、有效期与 scope，禁止令牌透传上游。</li>
+<li><strong>models_list、quote、request_get</strong> 为受限查询。<strong>generate</strong> 为付费工具。服务端确认计费身份、内容摘要、模型、最高金额、审批编号、有效期与单次消费记录，也可由管理员授予严格次数和金额的自动额度。工具输入不能自证用户已确认。禁止把充值、修改路由或密钥创建暴露为通用 MCP 工具。参考 <a target="_blank" rel="noopener noreferrer" href="https://github.com/larksuite/lark-openapi-mcp">飞书 MCP</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://github.com/larksuite/cli">CLI</a>。</li>
+<li>二期仅让外部 Agent 调网关能力。G19 中模型发出的工具意图仍由业务运行时负责执行，不能借开发者工具链做任意远程代理，涉及不可逆副作用的操作另有业务幂等与审批，不依据模型文本自动重放。</li>
+</ul>
+<h3 id="websocket-帧与流控">WebSocket 帧与流控</h3>
+<p>浏览器通过 <code>POST /console/v1/projects/{project_id}/ws-tickets</code> 领取绑定项目、会话和 Origin 的单次票，建议 30 秒过期，连接后 5 秒未认证关闭。采用 WSS，校验 Origin，票据不能放 URL。每个连接一个写者，按请求公平轮转和独立字节额度，写阻塞时优先终止慢请求，物理连接完全不可写时整连接关闭并逐条清理，不能承诺 TCP 层完全隔离。单条取消不影响健康的兄弟请求。参阅 <a target="_blank" rel="noopener noreferrer" href="https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html">OWASP</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://developers.cloudflare.com/ai-gateway/usage/websockets-api/non-realtime-api/">Cloudflare WS</a>。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>帧</th>
+<th>关键字段与规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>request.create</td>
+<td>client_request_id、idempotency_key、request，复查当前租户、Key、模型和硬上限</td>
+</tr>
+<tr class="even">
+<td>response.accepted</td>
+<td>request_id、seq=0。完成登记后返回，并保守禁止其后自动换路，不声称上游已接收</td>
+</tr>
+<tr class="odd">
+<td>response.delta / response.usage</td>
+<td>按 request_id 递增 seq，累计用量快照不做增量累加</td>
+</tr>
+<tr class="even">
+<td>request.cancel</td>
+<td>原 request_id 和取消操作键，重复取消不重复释放</td>
+</tr>
+<tr class="odd">
+<td>response.done / response.error</td>
+<td>单一终态，持久化后才发成功终点。断线只能查原状态，默认不保存可重放正文</td>
+</tr>
+</tbody>
+</table></div>
+<p>优先交付文本 WS。上游原生实时音视频拥有独立会话、模态和计价维度，未经验证不列为二期能力。完整 JSON 帧与新增核心 HTTP 草案见开发包 contracts 目录。</p>
+<h2 id="s07"><i>07</i>价格、权益与客户账</h2>
+<h3 id="三种经济事实分别记账">三种经济事实分别记账</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>记录</th>
+<th>业务主键</th>
+<th>单位</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>支付、清算和退款</td>
+<td>channel、merchant_ref、transaction_id 与 refund_no</td>
+<td>CNY 分，国际卡按币种最小单位</td>
+<td>确认实收、手续费、退款、争议、银行到账和服务义务</td>
+</tr>
+<tr class="even">
+<td>客户消费</td>
+<td>request_id、retail_price_version、entry_kind、revision</td>
+<td>CNY 纳元，用十进制整数字符串传输</td>
+<td>记录服务量及客户应收，一次逻辑请求只有一次初结。更正只追加</td>
+</tr>
+<tr class="odd">
+<td>供应商成本</td>
+<td>attempt_id、provider_ref、provider_request_id、bill_line、revision</td>
+<td>延用一期 USD nanos</td>
+<td>每次物理尝试分别定价、预占与补差。本期用合成用量和账单</td>
+</tr>
+<tr class="even">
+<td>经营分析</td>
+<td>request_id、attempt_id、fx_version、归属期间</td>
+<td>报表本位币</td>
+<td>将不同币种换算归集，给出暂估、确认和差异。不得直接用于扣余额</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>金额算例。</strong> 设每百万普通输入 20 元、输出 60 元。输入上界 1,000，最大输出 500。冻结为 0.020 + 0.030 = <strong>0.050 元</strong>。实际输入 1,000、输出 200，实扣 <strong>0.032 元</strong>，释放其余 0.018 元。若原可用服务量折合 10 元，预占后 9.950，结算后 9.968。按请求逐笔向上取整到分会系统性多收，建议按纳元记录明细，在账期或渠道清算处按合同舍入并记尾差。不可把原 USD nanos 直接显示为人民币。</p>
+<p><strong>价格版本。</strong> 商品 SKU 绑定计量口径、版本、模型白名单、地区、适配层、起止时刻、阶梯、折扣、最低费、税务和退费约定。输入、缓存读写、可计费输出与推理 Token 互斥，包含关系由适配器声明，未知维度禁止上架。价格发布后只新增版本。试算不锁价，真正预占时固化版本，查询同一请求永远读原始版本。单次限价用最高可收金额，不能用 LP 预期成本替代。最低价审批需覆盖高分位成本、优惠、支付损耗与目标毛利，低于底价的补贴从独立营销预算扣。</p>
+<h3 id="一次调用的事务顺序">一次调用的事务顺序</h3>
+<ol type="1">
+<li>在锁外完成解析、能力过滤、资格和最高额估算。先验凭证再查幂等结果。没有候选、余额不足或超额时不出站。写入事务按一期 task → request → attempt → 成本账户层级，再锁客户控制行及稳定顺序的权益批次。所有消费、退款和调整采用同一锁顺序子集。</li>
+<li>同一短事务依次预占供应商成本 Hc、客户最高费用 Hr、Key/项目预算和任务计数，写不可变分录与 outbox。任意层失败全部回滚。客户预占按 request 唯一，多个可选尝试不会重复冻结客户。未扣费的任务创建与目录查询不占模型费用。</li>
+<li>只有确认获得本次 Claim 的持有者可发送，发前重新检查授权和健康。前一次尝试必须确证未执行且免费、无提交、未取消、无工具副作用，才可依照现有上限再获取一次尝试。只更换成本预占，客户最高额保持不变。不满足原限价的候选禁止切换。</li>
+<li>终结时用可信计量分别计算成本和零售金额，写 request/attempt、journal、配额、任务并发和事件。保留执行状态、交付状态及两类计费状态。结算回执丢失时按同一操作查主库或重放收据，不重新生成。后续供应商账单只追加差额，不自动补扣客户。</li>
+<li>付费批次、试用批次和折扣券分别追溯。先按政策选取符合模型且即将过期的赠送量，再选已付款量，实际锁按稳定 ID 排序。已冻结批次跨过期边界时保留原申请资格，归还后按到期规则处理。额度换月用新周期行，历史未决留在原周期。</li>
+<li>账本采用只追加凭证与分录，按币种借贷平衡。客户余额与各级预算属于不同限制，不能合计成收入。一次支付先形成待履约服务义务，实际消费用于计算应收与经营收入，预收、发票和会计确认按财务口径分别核定。平台服务费、营销赠送、采购成本、收单费用、汇兑和坏账分别分析。</li>
+</ol>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>争议场景</th>
+<th>供应商成本</th>
+<th>客户侧建议规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>确认发送前失败且无成本</td>
+<td>有条件释放</td>
+<td>取消预占，零消费</td>
+</tr>
+<tr class="even">
+<td>已执行、收到可信用量、客户主动取消</td>
+<td>按实际执行计</td>
+<td>按事前公布的取消条款结算可证明的计费量，不能把预占全额当费用</td>
+</tr>
+<tr class="odd">
+<td>供应商已发但响应未确认</td>
+<td>PENDING 保留证据</td>
+<td>独立待核。超过承诺处理时限由平台按审批承担或减免，禁止 TTL 直接清除成本</td>
+</tr>
+<tr class="even">
+<td>平台投递错误，用户未获得可用结果</td>
+<td>据实入账</td>
+<td>建议按合同减免或冲正，保留失败成本，避免显示虚假利润</td>
+</tr>
+<tr class="odd">
+<td>权威证明确实执行且为零费用</td>
+<td>SETTLED(0)</td>
+<td>按商品计价和实际权益得出客户金额，不能由零采购价推导未执行</td>
+</tr>
+<tr class="even">
+<td>旧观察者回执或账单与证据冲突</td>
+<td>拒绝抢占和自动解冻，进入差错队列</td>
+<td>保留原状态，禁止重复结算，按 request_id 追踪到独立记录</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s08"><i>08</i>支付宝、微信和信用卡</h2>
+<p><strong>本期交付真实渠道协议的开发设计和适配计划。</strong> 实现时支持离线官方向量、签名验证和可用的渠道测试环境。模拟支付、渠道沙箱、正式收单分开配置、凭证、商户和账本。当前方案不涉及任何实际收款，也不假设已开通渠道或每个渠道都有完整沙箱。</p>
+<h3 id="渠道与商户选择">渠道与商户选择</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>渠道</th>
+<th>结账体验与技术选择</th>
+<th>处理与核对</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>支付宝</td>
+<td>PC 网站跳转、手机 WAP。Go 适配层按<a target="_blank" rel="noopener noreferrer" href="https://github.com/alipay/alipay-easysdk/blob/master/APIDoc.md">官方文档和 SDK</a>核对签名与字段，不自创支付协议</td>
+<td>商户订单号独立于模型请求。验签后核对 app_id、seller_id、out_trade_no、trade_no、total_amount 与交易状态。金额十进制字符串转分。主动查单、退款查询、账单下载共用状态机</td>
+</tr>
+<tr class="even">
+<td>微信支付</td>
+<td>PC <a target="_blank" rel="noopener noreferrer" href="https://pay.wechatpay.cn/doc/v3/merchant/4012791891">Native</a> 返回 code_url 展示二维码，微信内 JSAPI、外部 H5 依资质增量开放。优先用<a target="_blank" rel="noopener noreferrer" href="https://github.com/wechatpay-apiv3/wechatpay-go">官方 Go SDK</a></td>
+<td>按 API v3 验签解密，校验 mchid、appid、交易号、金额、币种和交易状态。扫码页只轮询服务端。按<a target="_blank" rel="noopener noreferrer" href="https://pay.wechatpay.cn/doc/v3/merchant/4012791883">退款说明</a>处理异步结果，区分<a target="_blank" rel="noopener noreferrer" href="https://pay.wechatpay.cn/doc/v3/merchant/4013071218">交易和资金账单</a></td>
+</tr>
+<tr class="odd">
+<td>境内信用卡</td>
+<td>向签约收单行或持牌机构核准线上服务和具体信用卡卡种。可评估<a target="_blank" rel="noopener noreferrer" href="https://cn.unionpay.com/upowhtml/cn/templates/paymentPresentation/paymentPresentation.html">银联在线网关</a></td>
+<td>不假定所有信用卡、商户类型或预收模式均可用。卡信息只在收单方托管页面采集，平台只保留支付引用和必要脱敏字段</td>
+</tr>
+<tr class="even">
+<td>国际信用卡</td>
+<td>合资格主体可选 <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/checkout/fulfillment">Stripe Checkout</a>，其他主体评估<a target="_blank" rel="noopener noreferrer" href="https://global.lianlianpay.com/products/acquiring">连连全球收单</a>等获准渠道</td>
+<td>令牌化、必要时由渠道处理 3DS、异步成功、退款、拒付与清算。未在 <a target="_blank" rel="noopener noreferrer" href="https://stripe.com/global">Stripe 全球开户列表</a>看到中国内地主体常规开户，地区和<a target="_blank" rel="noopener noreferrer" href="https://stripe.com/legal/restricted-businesses">储值类目</a>逐案确认，不能用访问者所在地推断企业资格</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>渠道选型原则。</strong> 先确定签约主体、销售地区、商品描述、结算币种、退款政策、卡组织与渠道是否允许预售。信用卡适配接口独立于具体 PSP，二期至少选定一家卡处理方完成测试模式，未获渠道测试权限则列待验证。托管支付能缩小敏感数据接触面，仍需确认自身 <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/security/guide">PCI 责任范围</a>，严禁收集完整卡号、CVC、短信验证码或保存未经处理的支付表单。</p>
+<h3 id="订单到权益">订单到权益</h3>
+<figure><figcaption>图 2　先确认每一笔钱，再确保权益只发一次</figcaption><div class="scroller"><svg role="img" aria-label="图 2　先确认每一笔钱，再确保权益只发一次" viewBox="0 0 870 385" xmlns="http://www.w3.org/2000/svg"><path d="M134 63 V86.5 H435 V105" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 102l5 8 5 -8" fill="#728997"/><path d="M435 63 V86.5 H435 V105" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 102l5 8 5 -8" fill="#728997"/><path d="M435 163 V186.5 H134 V205" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M129 202l5 8 5 -8" fill="#728997"/><path d="M435 163 V186.5 H435 V205" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 202l5 8 5 -8" fill="#728997"/><path d="M435 163 V186.5 H736 V205" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 202l5 8 5 -8" fill="#728997"/><path d="M435 263 V286.5 H435 V305" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M430 302l5 8 5 -8" fill="#728997"/><path d="M736 263 V286.5 H736 V305" stroke="#728997" stroke-width="1.8" fill="none"/><path d="M731 302l5 8 5 -8" fill="#728997"/><g transform="translate(8 10)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">异步通知</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">验签、解密、防重放</text></g><g transform="translate(309 10)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">原单主动查询</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">支付结果不明时补查</text></g><g transform="translate(610 10)"><rect width="252" height="53" rx="9" fill="#fbeeda"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#824214">支付返回页</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#824214">仅展示状态，禁止发权益</text></g><g transform="translate(309 110)"><rect width="252" height="53" rx="9" fill="#17384a"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#f8fafb">归一化支付事实</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#f8fafb">商户、外部交易号、金额与币种</text></g><g transform="translate(8 210)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">重复通知</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">已处理交易仅确认</text></g><g transform="translate(309 210)"><rect width="252" height="53" rx="9" fill="#d7f1ea"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#035549">首笔有效成功收款</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#035549">锁单、入账、按订单行发权益</text></g><g transform="translate(610 210)"><rect width="252" height="53" rx="9" fill="#fbeeda"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#824214">同单第二笔实际付款</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#824214">独立入暂收，转退款或差错</text></g><g transform="translate(309 310)"><rect width="252" height="53" rx="9" fill="#d7f1ea"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#035549">客户服务批次</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#035549">消费冻结、服务扣减、账单</text></g><g transform="translate(610 310)"><rect width="252" height="53" rx="9" fill="#e8eff5"/><text x="126" text-anchor="middle" y="22" font-size="15" font-weight="700" fill="#183647">售后与清算</text><text x="126" text-anchor="middle" y="41" font-size="12.4" fill="#183647">退款、拒付、渠道与银行对账</text></g><path d="M561 336H610" stroke="#528879" stroke-width="2" stroke-dasharray="4 3"/><path d="M602 331l8 5 -8 5" fill="#528879"/></svg></div></figure>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>状态维度</th>
+<th>主路径</th>
+<th>例外处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>商业订单</td>
+<td>CREATED → AWAITING_PAYMENT → PAID → FULFILLED</td>
+<td>未付超时先查后关，关闭后迟到成功记实收、转复核，不吞款</td>
+</tr>
+<tr class="even">
+<td>付款尝试</td>
+<td>CREATED → ACTION_REQUIRED / PROCESSING → SUCCEEDED 或 FAILED / CLOSED</td>
+<td>网络超时保留 UNKNOWN，以原单号查证。一个订单可有多个 payment_attempt</td>
+</tr>
+<tr class="odd">
+<td>服务权益</td>
+<td>UNGRANTED → GRANTED → PART_USED / USED / EXPIRED</td>
+<td>由订单行唯一触发。付款成功发放失败显示待入账，后台重放发放，不要求客户再次付款</td>
+</tr>
+<tr class="even">
+<td>售后</td>
+<td>REQUESTED → APPROVED → PROCESSING → SUCCEEDED / FAILED</td>
+<td>状态不明保留退款冻结，拒付单独建争议，和已有退款核对，不能二次冲回</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><strong>创建订单。</strong> 服务端读取 SKU 和合同版本，生成订单号、金额、币种、购买批次及过期时间，客户端只能选商品和渠道。创建付款尝试先落本地唯一键，再在事务外调用渠道。页面刷新复用原尝试。不同渠道的外部单号不要共用。</li>
+<li><strong>通知。</strong> 支付宝按原字段验签，微信按原始请求验签并解密，卡渠道按 <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/webhooks">Webhook 规则</a> 验原始报文。路由的 merchant_ref 仅选择受控配置，不能决定资金归属。验证时间窗、证书轮换、商户、订单、币种、金额和支付终态。验签失败拒绝，已验签但要素矛盾单独隔离。成功持久化 inbox 后才按渠道规范应答，数据库失败勿返回假成功。前端 return_url 仅刷新。</li>
+<li><strong>去重。</strong> 通知层按商户和稳定 event_id 去重，业务层按渠道、商户、transaction_id 唯一入款。逐行事务锁订单，唯一主履约收款，按 order_line_id + benefit_line 唯一发权益，追加凭证、事件和审计。通知先后顺序不保证，使用主动查询归一状态。无稳定 event_id 时依赖业务键，原文摘要仅辅助核验。</li>
+<li><strong>双收款反例。</strong> 客户在支付宝支付后又扫了微信，两笔均成功。记两笔收款，只发一份服务量。第二笔进入待退款或差错账户，核对后原路退回。不能因 order_id 已付而忽略第二笔真金，也不能发两次权益。对重复通知和重复真实收款安排独立测试。</li>
+<li><strong>退款与拒付。</strong> 可退服务量以付费批次为准，扣除已用、调用冻结、已退、退款冻结及争议重叠部分，排除赠送。实际退款按折扣和购买合同折算并受原实付上限限制。退款锁与消费锁互斥，部分退款各有编号，同一次重试沿用编号，结果不明先查。拒付提交脱敏合同与使用证据，败诉记损失，超出剩余权益按合同处理。参阅 <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/refunds">退款</a>与<a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/disputes">争议</a>。</li>
+<li><strong>发票。</strong> 企业抬头、税号、开票主体、币种、含税版本、申请、审核、开具、下载和红冲。按适用的销售或履约口径确定可开票来源，已开与申请中金额合计不能超额。退款需联动红冲或调整，保留原凭证。发票服务商接口可在本期用测试适配器。</li>
+</ol>
+<h3 id="财务与运营共同复核">财务与运营共同复核</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>对账任务</th>
+<th>独立事实与检查方式</th>
+<th>异常动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>交易与权益</td>
+<td>渠道交易单、实收、订单及权益发放行逐笔匹配</td>
+<td>漏单补查，少发重放，多收挂账。签名不符不入款</td>
+</tr>
+<tr class="even">
+<td>资金与银行</td>
+<td>分渠道、商户、币种、清算批次核对实收减手续费、退款、拒付、保证金变动与银行净入账</td>
+<td>日期差额跨日滚动，不能将到账延迟误判为漏单。参考 <a target="_blank" rel="noopener noreferrer" href="https://docs.stripe.com/reports/payout-reconciliation">Payout reconciliation</a></td>
+</tr>
+<tr class="odd">
+<td>用量与客户账</td>
+<td>已确认用量 × 锁定销售价 ± 折扣及调整，对比零售凭证、冻结、权益批次与发票</td>
+<td>手工更正走双人复核和逆向凭证，按项目显示差异</td>
+</tr>
+<tr class="even">
+<td>模型执行与采购成本</td>
+<td>按 attempt 关联独立模拟端接收、执行记录、usage、合成账单行和 G05 成本账</td>
+<td>已有正费用却 RELEASED 立即阻断。无逐笔凭证不能用汇总单伪造逐笔费用</td>
+</tr>
+<tr class="odd">
+<td>主账完整性</td>
+<td>一期四组对账 + 客户分录平衡、未决年龄、负余额、重复发权益、错租户、失联 outbox</td>
+<td>在健康与故意错账样例上验证检测器，内部对账零差异不能证明外部事实正确</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议实时登记差错，定时补查，渠道账单可用后日结，月末按统一时区和币种关账。报表同时显示暂估和已确认结果，晚到冲正保留原期间引用。客服可按订单、请求和交易号追踪，只有财务复核角色可批准调账。</p>
+<h2 id="s09"><i>09</i>路由产品与决策顺序</h2>
+<p><strong>模型选择、同模型供应商选择、跨时段资源分配是三种决策。</strong> 客户购买确定的服务承诺。平台可以在约束内选择成本与服务表现更好的合成渠道，不能暗换模型、跨越地域、降低质量或诱导生成更多 Token。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>对外模式</th>
+<th>首要评价</th>
+<th>平台可优化的部分</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>balanced 均衡</td>
+<td>按业务桶的成功率、首字、吞吐、费用均达标</td>
+<td>近似等价的候选内提高净贡献，作为默认值</td>
+</tr>
+<tr class="even">
+<td>latency 指标优先</td>
+<td>首个有效正文到达时间和超标概率，适合对话</td>
+<td>设置与最优值的容忍带，只在带内比较收益</td>
+</tr>
+<tr class="odd">
+<td>throughput 吞吐优先</td>
+<td>长输出的有效 Token/s、总时长和中途失败</td>
+<td>区分模型生成慢与下游背压，不只优化首字</td>
+</tr>
+<tr class="even">
+<td>economy 客户费用优先</td>
+<td>合同允许范围内用户应付最低，遵守质量底线</td>
+<td>固定模型固定零售价下用户费用可能完全相同，不能用采购节省冒充降价</td>
+</tr>
+<tr class="odd">
+<td>contract 合约优先</td>
+<td>指定供应商、区域、版本、保留策略、优先配额、可用性</td>
+<td>合同承诺提前预留，禁止挤占保底以改善其他客户毛利</td>
+</tr>
+<tr class="even">
+<td>auto 显式模型池</td>
+<td>单独同意可接受的模型列表、能力、限价与质量</td>
+<td>先在允许池内选模型，再选部署。返回可披露的实际模型与原因</td>
+</tr>
+<tr class="odd">
+<td>margin 平台收益优先</td>
+<td>运营内部策略，所有在售商品的承诺先满足</td>
+<td>对剩余自由度最大化预期贡献。客户不承担因优化产生的额外试探或切换成本</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="单请求如何执行">单请求如何执行</h3>
+<ol type="1">
+<li>展开项目授权别名。物理候选由 provider、deployment、region、model_revision、credential_pool、cost_version 定义。固定模型核对版本、上下文、tokenizer、模板、工具、JSON、stream、价格维度及质量证书。相同名字不自动视为等价。</li>
+<li>强制过滤租户策略、地域、留存、准入、权限、能力、单次限价、最大输出、可移植性、熔断、凭据状态和剩余时限。不满足任何一项就排除，不能用高收益分数抵消。没有候选时给出稳定的错误枚举，不扩大权限。</li>
+<li>在同一优先级内按交互/批处理、长度、地区、版本和流式分桶。TTFT 从接收到首段有效正文，记录单独的网关排队和上游首内容。吞吐按有效输出量与生成区间计算，只有一个正文事件时不推算。超时与中途失败进入相应 SLO 分母，不只统计成功样本。取消、429、上游异常和下游慢读分别记。</li>
+<li>复用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G11.md">G11</a> 的 Pin、Decide、Acquire 与健康回报。先在已合格候选中跑可解释排序。默认可参考归一损失 0.35×首字 + 0.25×失败风险 + 0.20×总时长 + 0.20×客户费用，越低越好。按各指标目标归一，示例权重需通过回放校准，缺关键样本采用保守先验或离线探测，不能按零延迟对待。</li>
+<li>只有通过客户策略容忍带的候选进入商业分配。按剩余计划量与稳定伪随机打散分配，结合会话缓存收益和迁移成本，禁止凭缓存亲和越过禁区。窗口内共享计数使用按端点切片的限额与租约，过期切片不能重复发放。先预测，发送前再次校验实时额度。PG 硬预算始终独立生效。</li>
+<li>记录 decision_id、policy_version、price_version、模型与部署、排除原因、指标样本时间、数据质量、计划份额、实际分配和偏离原因。选中后禁止后台比价再发一次。沿用 <a target="_blank" rel="noopener noreferrer" href="https://github.com/luzhuzai/l-ai-gateway/blob/ebc47111df1bd001d780d50be4e6687c96e457bf/reports/G12.md">G12</a> 最多两次串行尝试和未执行且免费双证据规则，按代码现有条件取更严格者。提交、取消、费用不明或可能有工具副作用时不切换。</li>
+<li>对客户展示可解释原因，如“已锁定模型版本，在指定区域内选择符合首字目标的渠道”。运营可见边际成本、净贡献、饱和约束、降级原因和审批记录。用户侧不返回采购价和内部凭证。</li>
+</ol>
+<h3 id="指标偏差和合成质量评测">指标、偏差和合成质量评测</h3>
+<p>每个模拟部署输出近窗成功率、限流率、首字分布、Token/s、流中断、缓存读写、执行费用与账单差。延迟统计合并直方图，禁止平均 P95。低样本桶退回有上限的父级或固定安全策略，风险采用超标概率置信上界。用量与耗时因输入长度和任务而异，必须按相同业务桶比较。隐藏超时和拒绝会虚增长期收益。</p>
+<p>auto 阶段准备只含合成或授权数据的固定评估集，分中文客服、代码用例、长输入、结构化提取与拒答边界。比较精确通过率、约束满足率、结构解析、业务评价及置信区间。每个关键桶通过非劣性要求才允许入池。质量标签由人工或受控基准独立给出，禁止让候选模型自证达标。没有可信标签时停留在固定模型策略。</p>
+<h2 id="s10"><i>10</i>以贡献毛利为目标的线性规划</h2>
+<p><strong>问题定义。</strong> 在一个滚动时间窗内，先满足客户合同、合法性、模型质量、可支付额度和服务承诺，再让预计可收收入减去增量成本最大。此模型能求解给定假设下的最优分配，不保证未来实际净利润最大，也不以减少低毛利客户服务量换取好看的毛利率。</p>
+<h3 id="决策变量与口径">决策变量与口径</h3>
+<p>将需求按租户服务级别、地区、模型版本、场景、输入输出长度、流式标记、缓存状态分成桶 g。d 代表合格部署或已批准的串行路径，t 为时间窗。x[g,d,t] 是分配请求数，D[g,t] 是本窗需要服务的合成需求。路径成本按实际发生概率包含所有尝试，不能只算成功的最后一次调用。</p>
+<pre class="text"><code>m[g,d] = E[不含税合同收入 − 优惠与减免 − 退款与拒付损失
+           − 所有尝试的采购成本折人民币 − 增量网络与计算成本
+           − 分摊的变动收单费 − 预期SLA赔付]
+
+最大化   Σ x[g,d,t] × m[g,d,t] − 切换代价 − 超额采购代价</code></pre>
+<p>收费失败的请求收入可能是 0 但仍产生成本。净收入中已扣除的项目不得重复列支。先按整单记录支付费，再用稳定规则分摊到消费，不能对每次小调用重复记整单手续费。固定包月采购费在期限内属于已承诺支出，另做全成本报表与续约测算。预付剩余额度和并发资源的<strong>机会成本</strong>可以由约束的对偶变量衡量，不能同时将同一笔影子价加入 LP 目标和在线成本两次。经营报表同时展示每请求贡献、按日总贡献、费用调整、固定成本后损益与未决金额。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>约束</th>
+<th>形式与解释</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可行集合</td>
+<td>不符合身份、授权、固定模型、区域、质量或价格的边不建变量。x ≥ 0</td>
+</tr>
+<tr class="even">
+<td>需求覆盖</td>
+<td>对每个桶 Σd x[g,d,t] = D[g,t]。不得用求解器偷偷舍弃负毛利请求。可解释的拒绝只走单独的准入流程</td>
+</tr>
+<tr class="odd">
+<td>调用次数</td>
+<td>Σg x[g,d] × 预计尝试次数 ≤ 当前窗口可分配的 RPM。共享账号有额外池级限制，不能给每个别名一整份</td>
+</tr>
+<tr class="even">
+<td>Token 预算</td>
+<td>Σg x[g,d] × 预估计费 Token ≤ TPM。输入、输出分开受限时分别建行，保留余量。实际发前再验硬上限</td>
+</tr>
+<tr class="odd">
+<td>并发占用</td>
+<td>Σg x[g,d] × 预计服务秒数 ≤ 可用槽位 × 窗口秒数 × 安全系数。只是窗口规划近似，不构成瞬时并发保护</td>
+</tr>
+<tr class="even">
+<td>尾延迟</td>
+<td>Σd x[g,d] × pU[g,d] ≤ ε[g] × D[g]，pU 为超过首字阈值的概率上界。成功率、断流率、低质率分别建约束</td>
+</tr>
+<tr class="odd">
+<td>采购上限</td>
+<td>Σ x × 预计采购额 ≤ 期间分配额，币种按已批准汇率转换。每次发送仍按最坏费用预占</td>
+</tr>
+<tr class="even">
+<td>公平性</td>
+<td>按租户和等级保证合同最低份额，限制单租户占用，剩余共享。每个关键桶单独检查，不用平均值掩盖弱势组</td>
+</tr>
+<tr class="odd">
+<td>稳定性与套餐</td>
+<td>限制相邻两窗份额变化，绝对值引入两个非负偏差变量。带阶梯的凸增量分段建变量，非凸起购、整包选择用 MILP 或另做采购决策</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>何时换算法。</strong> 只有单位成本和供应量时可简化为最小费用流。多项连续资源限制适合 LP，整数分配或阶梯采购需 MILP。使用区间或多场景约束处理预测偏差。上下文赌博机只适用于客户明确授权的 auto 池且有受控质量反馈，二期先做离线比较。</p>
+<h3 id="可复现算例">可复现算例</h3>
+<p>假设同一模型有两条模拟渠道。每分钟 600 个交互、400 个批量，A、B 虚拟上限各 600、1,000 请求。交互首字超标率上限 5%，批量目标超标率上限 15%。下表全部单位为人民币元/请求，金额为虚构净收入与可变成本，未涉及真实成交或服务压测。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>桶</th>
+<th style="text-align: right;">净收入</th>
+<th style="text-align: right;">A 成本</th>
+<th style="text-align: right;">A 贡献</th>
+<th style="text-align: right;">A 超标概率</th>
+<th style="text-align: right;">B 成本</th>
+<th style="text-align: right;">B 贡献</th>
+<th style="text-align: right;">B 超标概率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>交互</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr class="even">
+<td>批量</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">0.036</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">8%</td>
+<td style="text-align: right;">0.046</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 每服务一次批量比 B 多贡献 0.010 元，交互只多 0.003 元。所以 A 先服务 400 个批量。设 A 接收 x 个交互，尾延迟条件为 <code>0.12x + 0.01(600−x) ≤ 30</code>，即最多 218 个整数请求。A 当前还余 200 个名额，全部给交互，其余 400 个交互给 B。预计净收入 39.20 元，可变成本 28.20 元，<strong>预计贡献为 11.00 元/分钟，贡献率 28.06%</strong>。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>对照策略</th>
+<th style="text-align: right;">A 交互 / 批量</th>
+<th style="text-align: right;">B 交互 / 批量</th>
+<th style="text-align: right;">交互超标率</th>
+<th style="text-align: right;">贡献 元/分钟</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>低价先到，交互先占满 A</td>
+<td style="text-align: right;">600 / 0</td>
+<td style="text-align: right;">0 / 400</td>
+<td style="text-align: right;">12.00%</td>
+<td style="text-align: right;">8.20</td>
+<td>超出约束，禁止发布</td>
+</tr>
+<tr class="even">
+<td>均走 B</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">600 / 400</td>
+<td style="text-align: right;">1.00%</td>
+<td style="text-align: right;">6.40</td>
+<td>可行</td>
+</tr>
+<tr class="odd">
+<td>固定 35% 走 A</td>
+<td style="text-align: right;">210 / 140</td>
+<td style="text-align: right;">390 / 260</td>
+<td style="text-align: right;">4.85%</td>
+<td style="text-align: right;">8.43</td>
+<td>可行，但没有优先保障批量节约</td>
+</tr>
+<tr class="even">
+<td>类型分流，批量全 A、交互全 B</td>
+<td style="text-align: right;">0 / 400</td>
+<td style="text-align: right;">600 / 0</td>
+<td style="text-align: right;">1.00%</td>
+<td style="text-align: right;">10.40</td>
+<td>有竞争力的简单基线</td>
+</tr>
+<tr class="odd">
+<td>约束优化</td>
+<td style="text-align: right;">200 / 400</td>
+<td style="text-align: right;">400 / 0</td>
+<td style="text-align: right;">4.67%</td>
+<td style="text-align: right;">11.00</td>
+<td>比类型分流多 0.60，约 5.77%</td>
+</tr>
+<tr class="even">
+<td>把交互超标率收紧至 3%</td>
+<td style="text-align: right;">109 / 400</td>
+<td style="text-align: right;">491 / 0</td>
+<td style="text-align: right;">2.998%</td>
+<td style="text-align: right;">10.727</td>
+<td>新约束下的整数解</td>
+</tr>
+</tbody>
+</table></div>
+<section class="sim" id="lab"><div class="label">交互算例　/　合成数据</div><h3>改变服务承诺，看看渠道 A 还应接多少请求</h3>
+<div class="twocol"><label>渠道 A 每分钟可分配请求　<b id="nc">600</b><input id="ca" type="range" min="0" max="800" step="10" value="600"></label><label>交互首字超标率上限　<b id="ne">5%</b><input id="eps" type="range" min="1" max="12" step=".5" value="5"></label></div>
+<div class="row"><span id="ac"></span><span id="bc"></span></div><div class="bar"><b id="am"></b></div><div class="row"><span id="ab"></span><span id="bb"></span></div><div class="bar"><b id="bm"></b></div><div class="twocol score" aria-live="polite"><div>预计贡献　<strong id="money">¥11.000</strong> / 分钟</div><div>交互预计超标　<strong id="bad">4.667%</strong></div></div><p id="why"></p><button id="reset">恢复默认值</button><small>按表中固定需求和成本，在界面内枚举全部可行整数方案，保留 TPM 和槽秒约束。无需联网。</small></section>
+<p>当 A 新增一个虚拟 RPM 且其他假设不变，当前附近每多一个名额约增加 0.003 元/分钟，直到交互 SLO 或别的约束变为瓶颈。SLO 更严格时，购买更多 A 额度可能无实际收益。这个结果可以支持采购谈判，但真实采购还需逐时段需求、折扣、退费和承诺量风险。</p>
+<h3 id="规划器与在线执行">规划器与在线执行</h3>
+<ul>
+<li><strong>离线。</strong> 建议先以 60 秒为合成窗口，回放最近几个窗口，构造需求、成本、可用份额与风险。解出连续分配，再对小批次求整数解验证。输出 plan_id、epoch、输入版本、目标与约束余量、计划份额、影子价格、适用范围、失效时间。求解器超时、无解、出现负值或 NaN 一律不发布。包内参考只实现全量覆盖、候选资格、RPM、TPM、槽秒和超标概率，不含所有规划扩展。</li>
+<li><strong>在线。</strong> 将计划转为每桶分配权重与配额，按目标累计量减已分配量维护缺口。按稳定请求标识打散并消耗剩余份额，避免大量请求扎堆。对小桶使用带余额的平滑轮转。按部署和租户记录目标份额、实际份额、排除原因及漂移。在线只做快照读取、合法性检查和小集合选择。</li>
+<li><strong>偏差处理。</strong> 需求骤变、某池停用或过期时立即移除不可用边，短期退到合格的 G11 安全排序，重新计算。若合同条件无法满足，按原约定拒绝或明确排队，记录受影响客户，禁止自动放宽地域、模型或硬预算。吞吐与排队会随自身分配变化，需按负载区间回放，窗口预测不能当作确定保证。</li>
+<li><strong>对照实验。</strong> 合成回放分别跑固定优先级、指标优先、成本优先、收益优先和最简单类型分流。保留相同需求与故障种子，统计服务覆盖、分桶质量、超标、待核、毛利、份额抖动及必要时置信区间。影子方案只输出选择，不重复发起模型请求。共享池可采用独立模拟池或交替时间窗。只有被选路的结果可观察时，禁止把其他渠道的假想收益标成实测。</li>
+<li><strong>结果评审。</strong> 算法必须胜过合理简单基线才值得增加运维复杂度。真实上游、容量、长稳与线上收益验真全部留待后续。本期只要求合成数据可复现、约束不被破坏、降级原因可解释。</li>
+</ul>
+<h2 id="s11"><i>11</i>治理、安全与可运营性</h2>
+<h3 id="运营人员每天需要什么">运营人员每天需要什么</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>岗位</th>
+<th>首屏关注</th>
+<th>可执行处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>产品与增长</td>
+<td>注册 → 建项目 → 发 Key → 调试成功 → 外部调用 → 购买 → 再次使用，按组织和来源去重</td>
+<td>优化失败率最高步骤，识别试用滥用和赠送消耗。演示、沙箱与付费数据分开</td>
+</tr>
+<tr class="even">
+<td>渠道与算法</td>
+<td>分模型和地区的合格率、TTFT、吞吐、成本偏差、实际/计划份额、机会成本</td>
+<td>停用异常模拟池、恢复上一策略、模拟阶梯采购与新定价</td>
+</tr>
+<tr class="odd">
+<td>财务</td>
+<td>实收、已消费、未履约、折扣、退款、拒付、手续费、待核和贡献</td>
+<td>对账、冻结争议批次、审批退款、追加调整。明确数据截至时间</td>
+</tr>
+<tr class="even">
+<td>支持与风控</td>
+<td>异常注册、凭证泄漏告警、跨租户拒绝、审批队列、未知支付、投诉与交付异常</td>
+<td>暂停新调用、按主体撤销、发脱敏账单、记录复核结果。不能改价或清空流水</td>
+</tr>
+<tr class="odd">
+<td>项目负责人</td>
+<td>账期预算、预测余额耗尽、调用错误、版本变更和权限变动</td>
+<td>自主轮换、下调限额、设置 50%/80%/100% 等通知，按窗口防重复</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>风险策略。</strong> 试用额度按组织、用户、设备风险和验证状态综合控制，一次领取有唯一键，批量注册、异常支付或 Key 滥用逐级增加验证、暂停或人工复核，保留申诉。Webhook 对外推送只发脱敏状态，订阅前验证归属，允许的 HTTPS 地址受限，禁重定向到本地或内网。签名、时间戳、事件 ID、重试退避和死信手动重投独立实现。平台模拟上游专用回环网络与出站 Webhook 网络隔离。</p>
+<p><strong>审计与指标。</strong> 入口统一 trace_id，关联 request_id、attempt_id、billing_entry_id、payment_attempt_id 和 policy_version。消费批次可关联订单，但一次调用可能消耗多个批次，一笔支付也可能服务数万次调用，禁止简单一对一联表重复聚合。使用<a target="_blank" rel="noopener noreferrer" href="https://opentelemetry.io/blog/2026/genai-observability/">OpenTelemetry 实践</a>做字段版本映射。指标只放环境、有限模型族、地区和原因码，用户、请求、密钥标识只入受控检索。默认关闭提示词、回复、工具参数捕获。审计高风险配置变更，任何失败可关联审批人与版本。</p>
+<h3 id="面向公众运营前的独立核对清单">面向公众运营前的独立核对清单</h3>
+<p>下列按中国内地主体作为工作假设，需结合签约主体、服务对象、交付网络、模型和数据去向由法务与渠道复核。列作商业准备事项，不影响本期模拟环境的功能开发。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>事项</th>
+<th>需要形成的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>经营资质</td>
+<td>对照<a target="_blank" rel="noopener noreferrer" href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1756">互联网信息服务管理办法</a>，明确自用、企业服务或面向公众经营的差异，向属地主管部门核实备案、许可与业务分类</td>
+</tr>
+<tr class="even">
+<td>生成式服务</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm">暂行办法</a>涉及 API 方式提供服务。结合<a target="_blank" rel="noopener noreferrer" href="https://www.cac.gov.cn/2026-11/20/c_1796918603542950.htm">网信办公告</a>，分别核对提供方、应用方、备案或登记、公示、安全评估、投诉与内容处置，不能只凭“网关”名称判断</td>
+</tr>
+<tr class="odd">
+<td>内容标识</td>
+<td>参照<a target="_blank" rel="noopener noreferrer" href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm">生成合成内容标识办法</a>划清调试页展示、API 元数据、下载文件及下游传播的责任。适用时覆盖显式和隐式标识</td>
+</tr>
+<tr class="even">
+<td>个人信息与跨境</td>
+<td>依据<a target="_blank" rel="noopener noreferrer" href="https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_04a0f1fb5df244e39688fd5372623a8d.html">个人信息保护法</a>梳理必要性、处理依据、受托处理、留存、权利请求、接收方和跨境适用条件。禁用地域必须在路由和后备路径同时生效</td>
+</tr>
+<tr class="odd">
+<td>上游授权</td>
+<td>按每一家供应商合同核实是否允许商业封装、代理、下游访问、地区和数据范围。<a target="_blank" rel="noopener noreferrer" href="https://openai.com/policies/services-agreement/">OpenAI 服务协议</a>对账户和 API Key 转让等有限制。拥有调用额度不能自动证明有权做转售</td>
+</tr>
+<tr class="even">
+<td>预收与支付</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1708">消费者权益保护法实施条例第二十二条</a>涉及面向消费者的预付款约定。逐项确认收费、退款、违约、停业和未消费余额处理。默认只销售自营服务，禁代第三方分账、自由转账或提现，具体方案另经审查</td>
+</tr>
+<tr class="odd">
+<td>软件合规</td>
+<td>建立源码与依赖来源台账，记录版本、许可、商标和商业组件。参考竞品的业务机制，独立制作品牌和界面</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s12"><i>12</i>工程排期与 Codex 执行</h2>
+<p>推荐将<strong>注册 → 新建项目 → 创建受限 Key → 模拟调用 → 双账可查</strong>作为首个可演示里程碑。收费和优化由后续并行分支接入。先打通这一条路径，可以尽早暴露主体、幂等、价格和前后端契约冲突。</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>工作包</th>
+<th>可验收成果</th>
+<th>建议排期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>G21–G22</td>
+<td>一期差异清单、增量 OpenAPI、权限矩阵、数据迁移与回滚草案</td>
+<td>第 1–2 周</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>G23–G27</td>
+<td>独立门户、个人资料、企业成员与项目、凭证生命周期</td>
+<td>第 2–5 周</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>G28–G31</td>
+<td>模型市场、试算、双账、试用和调试台，首笔调用追踪</td>
+<td>第 4–8 周</td>
+</tr>
+<tr class="even">
+<td>P3</td>
+<td>G32–G35</td>
+<td>Go/Python/TypeScript SDK、CLI、远程与本地 MCP、文本 WS</td>
+<td>第 8–12 周</td>
+</tr>
+<tr class="odd">
+<td>P4</td>
+<td>G36–G41</td>
+<td>三类收款适配、退款、拒付、账单、发票流程、运营台</td>
+<td>第 7–14 周</td>
+</tr>
+<tr class="even">
+<td>P5</td>
+<td>G42–G46</td>
+<td>合成渠道、指标与收益路由、规划、影子对照、授权选模</td>
+<td>第 8–14 周</td>
+</tr>
+<tr class="odd">
+<td>P6</td>
+<td>G47–G48</td>
+<td>负例、故障、授权越界、资金核对、独立功能验收</td>
+<td>第 15–16 周</td>
+</tr>
+</tbody>
+</table></div>
+<p>上述是 2 名 Go、1 名前端、1 名全栈/SDK、1 名测试及兼职产品、财务支持的粗估，允许并行但不跨越任务依赖。按角色投入和复核等待可能延展。若由一名主程配合 Codex，建议先排一条写入主线和一条只读审查线，按 G21–31 → G36–41 → G32–35 → G42–48 执行。前两周测出每张卡实际耗时后重估，不把会话数当人力倍数。</p>
+<h3 id="迁移与回滚">迁移与回滚</h3>
+<ol type="1">
+<li><strong>扩表。</strong> 旧表保持读写兼容，先创建组织、项目、授权关系、权益、价格、订单和分录，创建唯一约束前先查重复。分批导入静态主体和 Key 摘要，保留 ID 与幂等范围。历史数据标记 legacy_internal，不产生客户应收。</li>
+<li><strong>比对。</strong> 对合成流量同时计算旧、新授权和候选，只有旧执行路径可以发包。对比缺项、权限扩大与已撤销 Key。双账在隔离租户启用，支付测试数据按环境物理或逻辑隔离。</li>
+<li><strong>切换。</strong> 依次打开新授权、项目页、独立客户账、试用额度、支付测试、五端和规划器。按租户灰度，每次记录期望、实际、返回路径和撤销开关。已结算请求保留原策略与价目，不回写旧金额。</li>
+<li><strong>回滚。</strong> 先关新准入、停止有风险的自动履约或路由变更，保留已验证的回调收件、查单与恢复能力。处理中请求按原版本收尾。可回退策略和前端，禁止回退到可跳过客户账的旧收费路径。资金表、去重、撤销记录与审计不删除。核对无误后由负责人确认恢复。</li>
+</ol>
+<h3 id="独立验收重点">独立验收重点</h3>
+<ul>
+<li>同一个有效身份提交同键同体 100 次，且模拟端点正常。仅一个逻辑请求、一次接收、一笔零售初结。跨协议重放、同键不同体、不同身份、旧持有者、错误账单补差分别验证。该项验证幂等功能，不作为吞吐量测试。</li>
+<li>将租户、项目、主体、订单、发票、查询指针、导出链接和回调逐一交叉替换，未授权返回拒绝且无资金或模型副作用。最后一位 Owner、被移除成员、过期票据和轮换 Key 需要并发测试。</li>
+<li>五种入口对同一夹具的计价、取消、未知和恢复规则一致。WS 断线不重发，MCP 的无授权生成被拒绝，浏览器调试后刷新、复制代码、查看控制台日志都无法恢复长期秘密。</li>
+<li>测试重复回调、主动查单并发、双渠道实际成功的模拟事实、跨币种错配、退款竞争、争议和晚到结算。验证余额、批次、客户分录、成本分录、外部收件日志和清分文件，任一误扣或越权即 BLOCK。</li>
+<li>规划器无解时不发布。固定模型、地域、允许服务账号、租户保底、价格与质量约束不可绕过。对照策略对相同数据集复现。未经同意不启用 auto。</li>
+<li>结论按模块记录 PASS、BLOCK、NEED_EVIDENCE 或 OUT_OF_SCOPE。分别列出支付适配实现、签名模拟、获准的渠道测试、真实收单状态。缺少渠道测试条件时不能填沙箱通过。真实模型接入和容量验证标 OUT_OF_SCOPE，不作为二期阻塞项。</li>
+</ul>
+<h3 id="开发包的打开方式">开发包的打开方式</h3>
+<p>解压后将整个目录放在 Codex 可读取的位置。开发卡与一期工具分开，避免覆盖原 tasks 或 progress。每个执行会话读取方案和一张卡，先失败测试再修复，独立会话复验，负责人记录验收，不自动提交或推送。</p>
+<pre class="bash"><code>python3 cards/plan.py check
+python3 cards/plan.py prompt G21
+python3 cards/plan.py review G21
+# 负责人确认 G21 之后
+python3 cards/plan.py prompt G22 --done G21</code></pre>
+<h3 id="需要负责人确定的六项产品参数">需要负责人确定的六项产品参数</h3>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>决策</th>
+<th>开发阶段默认假设</th>
+<th>决定影响</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>签约主体和地区</td>
+<td>中国内地 CNY，境外卡单独适配测试</td>
+<td>商户进件、支付页、税务和数据地域</td>
+</tr>
+<tr class="even">
+<td>项目公开性</td>
+<td>独立私有工作台必做，公开项目介绍由所有者选择</td>
+<td>可见性、品牌与撤回</td>
+</tr>
+<tr class="odd">
+<td>密钥</td>
+<td>自有网关 Key 优先，BYOK 仅合成引用</td>
+<td>凭证信任边界与计费归属</td>
+</tr>
+<tr class="even">
+<td>销售与结算</td>
+<td>试用、按量、自营服务包、企业月结可配置，自动续费关闭</td>
+<td>订单、权益、退款、发票与用量展示</td>
+</tr>
+<tr class="odd">
+<td>取消与交付失败</td>
+<td>可证明的已执行用量按约结算，平台投递失败可减免</td>
+<td>客诉、服务协议、风险准备</td>
+</tr>
+<tr class="even">
+<td>默认路由</td>
+<td>固定模型、balanced，auto 需显式开启</td>
+<td>模型真实性、价格承诺、质量评估与可优化范围</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s13"><i>13</i>交付物和阅读索引</h2>
+<p>开发包中 <code>cards/README.md</code> 给出 G21–G48 和 V58–V141 的逐项映射。<code>contracts/</code> 提供 13 条新增 HTTP 路径、15 个操作、WebSocket 与 MCP 帧样例及数据字典，属于 G22 评审草案。<code>planner/</code> 包含连续与整数求解、输入和 8 项离线测试。<code>research/</code> 附 221 项历史筛选、一期验收来源及正文参考链接。<code>console-demo.html</code> 为七页离线交互原型，只使用虚构凭证与模拟账务，刷新后恢复默认值。</p>
+<p><strong>结论。</strong> 本期可用合成数据完成产品、权限、支付协议、消费与路由策略的功能验收。原型、研究和设计不会修改一期仓库、触发生产支付或替项目负责人办理验收。</p>
+<h3 id="cards">快速复制　·　28 张 Codex 任务卡</h3><p>点击任务名展开提示词，按前置关系执行。复制按钮仅复制文字，不会运行代码或更改仓库。</p><details><summary><b>G21</b>　冻结本地完整交付基线</summary><button class="copy" data-id="promptG21">复制本卡提示词</button><pre id="promptG21"># G21 · 冻结本地完整交付基线
+
+你在 L-AI Gateway 二期仓库中工作。只读验证并写独立报告。本卡无二期前置，先盘点一期。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+写入范围为仅本卡报告，不改任何源码、测试、配置。验证在隔离副本执行。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 只读核查本地一期最终版本，参照 ebc47111df1bd001d780d50be4e6687c96e457bf 的验收记录核查 G01–G20 实际存在、已验收、可选、未证实能力，保留未提交和未跟踪内容摘要。
+2. 对比线上可见提交、部署制品、脚本、PG 迁移、API 和本地最终补丁。列出二期目录映射、旧 Key 映射、历史 USD 账及回归命令。
+3. 先审查验证目标是否可能修改文件或连接外部服务。对副本执行隔离基线回归，必要时按模块记录阻塞；不重新替一期验收。
+
+## 验收场景
+
+- [ ] **V58**　只在本地存在关键补丁。预期记录相关文件内容摘要与复现步骤，不从旧 HEAD 单独推断。
+- [ ] **V59**　旧请求重放、授权后旧失败回执、取消补证。预期核对供应商实际接收与冻结、补差和稳定请求标识。
+- [ ] **V60**　验收记录不全或环境缺失。预期逐项分级，不允许误记 PASS。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+git diff --stat
+git ls-files --others --exclude-standard
+go test -count=1 ./internal/domain/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G21.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G22</b>　冻结二期公共契约与增量迁移</summary><button class="copy" data-id="promptG22">复制本卡提示词</button><pre id="promptG22"># G22 · 冻结二期公共契约与增量迁移
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G21。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 contracts/phase2、migrations/phase2、docs/adr/phase2、internal/ports/phase2、cmd/console、cmd/ops、internal/app/phase2、go.mod、go.sum、test/phase2/g22，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 建立增量 OpenAPI、事件、WS 与 MCP Schema，固定租户、报价、幂等、错误码、版本、权限和审计字段，区分 /console/v1 与 /ops/v1。
+2. 依据本地真实表设计追加式迁移，提供各业务表、复合租户外键、去重索引、最小角色、兼容视图和回填校验。独立评审后才变更共享端口与 Go 依赖。
+3. 搭建模块注册、隔离 PG 测试入口、回调原文签名边界、事件版本和回退开关。确定后续装配文件，避免并行改公共入口。
+
+## 验收场景
+
+- [ ] **V61**　带历史记录的 PG16 重复升级及回退旧应用。预期保留原标识与 USD 余额，无客户追溯扣款。
+- [ ] **V62**　不同租户的父子记录拼接。预期数据库和 API 拒绝。
+- [ ] **V63**　旧版 SDK 与新版服务互调。预期原字段、幂等冲突及查询指针兼容。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g22/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G22.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G23</b>　建立账户、登录与个人资料服务</summary><button class="copy" data-id="promptG23">复制本卡提示词</button><pre id="promptG23"># G23 · 建立账户、登录与个人资料服务
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G22。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/iam/identity、internal/iam/session、internal/console/profile、test/phase2/g23，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 接入成熟 OIDC 身份服务，使用 issuer + subject 唯一映射用户，建立注册激活、验证、登录、退出全端、注销保留与恢复流程。
+2. 实现授权码及 PKCE、校验回调、HttpOnly 会话、CSRF 保护、MFA 提级、会话轮换、个人资料和安全通知。
+3. 统一错误形态、速率限制及敏感变更审计。处理账号停用与组织归属交接。
+
+## 验收场景
+
+- [ ] **V64**　相同邮箱但不同身份提供者。预期未经验证不会自动合并。
+- [ ] **V65**　重复回调、过期验证码、全端退出后继续使用旧会话。预期拒绝并可审计。
+- [ ] **V66**　唯一组织负责人请求注销。预期要求完成交接，保留依法需要的账务记录。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g23/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G23.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G24</b>　组织、项目和最小权限体系</summary><button class="copy" data-id="promptG24">复制本卡提示词</button><pre id="promptG24"># G24 · 组织、项目和最小权限体系
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G23。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/iam/tenant、internal/iam/policy、internal/console/projects、test/phase2/g24，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 组织即租户，建立个人默认项目、邀请入组、角色交接、退出、项目归档、项目服务账号及授权版本。
+2. 实现用户、角色、操作、资源范围与条件的交集校验，区分 Owner、管理员、开发者、财务、只读与平台运营。列表、导出、历史查询同样过滤。
+3. 验证连接池租户上下文仅事务内有效。去除最后一个所有者时加锁保护，权限变更发出失效事件。
+
+## 验收场景
+
+- [ ] **V67**　切换组织后复用同一连接与旧项目 ID。预期详情、列表及导出无泄漏。
+- [ ] **V68**　并发移除两位最终所有者。预期至少保留一位合法所有者。
+- [ ] **V69**　项目开发者申请授予组织财务角色。预期拒绝并留下脱敏记录。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g24/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G24.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G25</b>　项目密钥与即时撤销</summary><button class="copy" data-id="promptG25">复制本卡提示词</button><pre id="promptG25"># G25 · 项目密钥与即时撤销
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G24。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/iam/apikey、internal/auth/projectkey、internal/console/keys、test/phase2/g25，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 实现服务主体绑定、单次展示、前缀检索、摘要验证、来源限制、模型与操作白名单、有效期、预算和轮换重叠期。
+2. 保留一期 Key 的归属和冲突指针，明确沙箱与生产边界。重放创建只返元数据，丢失明文需重签发。
+3. 发布撤销事件和版本号，敏感新请求必须校验当前授权；处理长连接失效与在途账务清理，给出撤销传播实测。
+
+## 验收场景
+
+- [ ] **V70**　创建接口超时重放及导出列表。预期不再次返回明文，日志与追踪无密钥。
+- [ ] **V71**　节点丢失撤销事件。预期超过撤销 SLO 不再授权，过期快照安全拒绝。
+- [ ] **V72**　轮换后同主体重放同一业务键。预期不重新出站且旧 Key 到期失效。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g25/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G25.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G26</b>　独立门户、登录和个人中心</summary><button class="copy" data-id="promptG26">复制本卡提示词</button><pre id="promptG26"># G26 · 独立门户、登录和个人中心
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G23。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 web/portal、web/console/src/account、web/console/src/shell、web/ui、web/package.json、web/package-lock.json、web/tsconfig.json、web/console/package.json、web/console/index.html、web/console/src/main.tsx、test/phase2/g26，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 搭建 React + TypeScript、npm workspace、共享设计规范、可注册路由和隔离浏览器测试。建立官网、产品能力、模型与价格入口、状态、帮助与服务条款页面 为自愿公开的项目增加独立介绍页、字段白名单、预览、发布与撤回，默认私有，不展示内部项目 ID、余额或密钥。。
+2. 完成注册登录、资料管理、MFA、会话清单、退出、账户注销及联系偏好。受保护内容不可由公共缓存返回。
+3. 为组织切换、空态、无权限、加载、弱网、移动端及键盘操作编写浏览器测试，配置 workspace 的 test、build 与 e2e 命令。
+
+## 验收场景
+
+- [ ] **V73**　登录后退回公共页面。预期敏感内容不进入共享缓存。
+- [ ] **V74**　会话过期时提交敏感变更。预期重新验证后显式确认，无静默重复提交。
+- [ ] **V75**　窄屏与键盘独立操作。预期可完成注册登录和资料修改，错误提示可聚焦。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+npm --prefix web run build
+npm --prefix web run e2e -- g26
+go test -v -count=1 -race ./test/phase2/g26/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G26.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G27</b>　项目独立工作台、成员及 Key 管理</summary><button class="copy" data-id="promptG27">复制本卡提示词</button><pre id="promptG27"># G27 · 项目独立工作台、成员及 Key 管理
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G25、G26。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 web/console/src/projects、web/console/src/keys、web/console/src/members、test/phase2/g27，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 组织项目列表和稳定的项目独立 URL，提供总览、环境、预算、服务身份、成员、审计、安全设置与归档入口 项目负责人控制公开页的发布，撤回时清理公共缓存；检查外租户深链接与响应乱序。。
+2. 完成项目邀请、移除、角色变更、创建限权 Key、轮换重叠、吊销及一次性复制。脱敏无障碍提示并禁止持久化密钥。
+3. 切换组织清空旧缓存、事件订阅和抽屉；先联通真实权限接口，后续统计未接时显示待开通。
+
+## 验收场景
+
+- [ ] **V76**　项目 A 请求延迟返回后已切换 B。预期页面与导出无 A 数据。
+- [ ] **V77**　财务用户直接访问密钥操作页。预期无可执行入口且服务端拒绝写入。
+- [ ] **V78**　复制失败后刷新创建页。预期无明文残留，可在确认后轮换。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+npm --prefix web run e2e -- g27
+go test -v -count=1 -race ./test/phase2/g27/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G27.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G28</b>　商品目录、价目版本与单次报价</summary><button class="copy" data-id="promptG28">复制本卡提示词</button><pre id="promptG28"># G28 · 商品目录、价目版本与单次报价
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G24、G26。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/catalog、internal/retail/pricing、web/portal/src/catalog、web/console/src/estimate、test/phase2/g28，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 分开固定模型版本、公共别名、部署、商品、合同及价目。定义输入输出、缓存、固定费、舍入和税费展示。
+2. 建立服务端报价、固定版本与到期校验。试用、套餐、按量、合同价互斥优先级写入报价快照，显示预计费用和最高额。
+3. 模型详情展示能力、区域、限制及价格。价目双人发布、定时生效、回滚与变更历史，禁止客户端指定成本价。
+
+## 验收场景
+
+- [ ] **V79**　每百万输入20元输出60元，1000入200出。预期不含其他费时 32000000 CNY nanos。
+- [ ] **V80**　报价到期或新价生效。预期不得悄悄提高已承诺的价格上限。
+- [ ] **V81**　未知计价维度、超大 Token 和负数。预期拒绝无上界请求，运算不溢出。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+npm --prefix web run e2e -- g28
+go test -v -count=1 -race ./test/phase2/g28/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G28.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G29</b>　客户账、权益批次及并发预占</summary><button class="copy" data-id="promptG29">复制本卡提示词</button><pre id="promptG29"># G29 · 客户账、权益批次及并发预占
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G28。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/retail/ledger、internal/retail/entitlement、internal/retail/archive、test/phase2/g29，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 按租户、币种和购买批次记录预付、赠送、已用、待核、退款冻结和企业授信。分录追加，借贷按同币种配平。
+2. 同一 request 一次客户冻结，记录分摊批次；account、项目和 Key 限额按固定锁序校验。月界时不清空旧持有。
+3. 实现结算、释放、补证、冲正和超时差异工单。仅使用已验证免费事实释放，按有效合约约束客户最高扣款。
+
+## 验收场景
+
+- [ ] **V82**　余额12元同时两次预占8元。预期仅一次成功，余额与所有分录一致。
+- [ ] **V83**　赠金到期时仍有待核费用。预期保留原批次归属，不能形成可提现余额。
+- [ ] **V84**　重复结算和乱序冲正。预期同版本去重，差额可重算，跨币种不抵消。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g29/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G29.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G30</b>　接入客户账与供应商成本账</summary><button class="copy" data-id="promptG30">复制本卡提示词</button><pre id="promptG30"># G30 · 接入客户账与供应商成本账
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G25、G29。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/engine、internal/store、internal/recovery、internal/app/phase2/billing.go、internal/retail/bridge、test/phase2/g30，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 对既有引擎增加显式商业开关。按 request 冻结 CNY 零售价，按 attempt 冻结 USD 成本，首发准入在同一短事务，沿用一期锁序和授权。
+2. 只有引擎可依据可信未执行免费证据发起受限切换。保留未知、取消、断流、最终交付和补差的独立证据链。
+3. 接入跨账核验，按 request、attempt、供应商回执重算。存量客户先做只读影子比对，不能回溯扣款。
+
+## 验收场景
+
+- [ ] **V85**　首个尝试确证未发，第二次成功。预期两次尝试各自有凭证，客户账只收一次。
+- [ ] **V86**　旧失败回执晚到且供应商实际返回结果。预期不误解冻，正常结算与修订仍能完成。
+- [ ] **V87**　客户预占已写时上游预算失败或提交不明。预期回滚或查主库恢复，禁止猜测后发包。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+make test-ledger
+make test-recovery
+go test -v -count=1 -race ./test/phase2/g30/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G30.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G31</b>　开放文档与在线调试台</summary><button class="copy" data-id="promptG31">复制本卡提示词</button><pre id="promptG31"># G31 · 开放文档与在线调试台
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G27、G30。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 web/developers、internal/console/playground、docs/public、test/phase2/g31，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 以契约生成接口参考、快速入门、错误排查、版本日志和可复制示例，公开区和登录态调试区隔离。
+2. 支持当前项目短期试用凭证和用户自行临时输入网关 Key，限制浏览器作用域，拒绝任意出站地址。示例始终使用环境变量。
+3. 调试前展示环境、最高费用并确认；请求完成展示首字、Token、费用、request_id 和排障入口。明确沙箱不会发生产调用。
+
+## 验收场景
+
+- [ ] **V88**　刷新、复制示例、错误上报。预期不携带真实 Key 或请求正文。
+- [ ] **V89**　连续点击或弱网导致重放。预期同一逻辑操作只记一次费用。
+- [ ] **V90**　从文档切换组织再运行。预期清空旧凭证，服务端复核身份与报价。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+npm --prefix web run e2e -- g31
+go test -v -count=1 -race ./test/phase2/g31/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G31.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G32</b>　Go、Python、TypeScript SDK</summary><button class="copy" data-id="promptG32">复制本卡提示词</button><pre id="promptG32"># G32 · Go、Python、TypeScript SDK
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G30。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 sdk/go、sdk/python、sdk/typescript、docs/sdk、test/phase2/g32，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 基于固定契约扩展一期 Go 客户端，增加 Python 与 TypeScript。暴露请求标识、取消、请求查询、幂等键、限时和结构化错误。
+2. 关闭写入后的隐式模型请求重试。SSE 支持跨帧 UTF-8 与异常结束，未知执行只查状态。发布三端一致性向量。
+3. 做本地包安装与样例测试，不发布公共包。说明标准客户端兼容子集和显式幂等头要求。
+
+## 验收场景
+
+- [ ] **V91**　409 原请求指针与 429 提示。预期三端返回可诊断信息，无第二次实际发送。
+- [ ] **V92**　半帧 EOF、取消、紧随 usage 的错误。预期三端不宣告成功，回收响应体。
+- [ ] **V93**　三端相同样例。预期请求字段与请求状态一致，包内无凭据。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -race ./sdk/go/...
+python3 -m unittest discover -s sdk/python/tests -v
+npm --prefix sdk/typescript test
+go test -v -count=1 -race ./test/phase2/g32/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G32.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G33</b>　命令行工具 lai</summary><button class="copy" data-id="promptG33">复制本卡提示词</button><pre id="promptG33"># G33 · 命令行工具 lai
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G32。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 cmd/lai、internal/cli、docs/cli、test/phase2/g33，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 复用 Go SDK，提供 login、logout、profile、models、chat、request get 及诊断命令。交互走浏览器授权或受支持的设备授权，CI 从受保护环境读取 Key。
+2. 把身份放系统钥匙串，配置只存引用。非交互输出可解析 JSON，区分错误码，日志写 stderr。
+3. Ctrl+C 取消流并保留 request_id。环境和当前项目可检查，生产调用需明确上下文。
+
+## 验收场景
+
+- [ ] **V94**　在 CI 无终端启动且凭据缺失。预期非零退出，不等待浏览器或读入明文。
+- [ ] **V95**　流中断后重新查询。预期返回原 ID 状态，不会再次调用。
+- [ ] **V96**　切换配置和退出。预期系统凭据按账户隔离，历史与调试输出脱敏。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -race ./cmd/lai/... ./internal/cli/...
+go test -v -count=1 -race ./test/phase2/g33/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G33.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G34</b>　MCP 服务与本地桥接</summary><button class="copy" data-id="promptG34">复制本卡提示词</button><pre id="promptG34"># G34 · MCP 服务与本地桥接
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G33。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/mcp、cmd/lai/mcp、internal/app/phase2/mcp.go、docs/mcp、test/phase2/g34，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 实现本地 stdio 桥接与远程 /mcp Streamable HTTP。按锁定的 2026-07-28 规范处理 server/discover、逐请求版本与能力，旧版 2025-11-25 握手独立验证。
+2. 远程使用 OAuth、受保护资源元数据、受众和 scope 校验。仅开放模型目录、试算、查单和显式授权的生成，禁止支付与新建密钥。
+3. 计费工具要求服务端绑定用户确认、报价上限和唯一操作号。JSON-RPC id 与业务幂等分离；不将令牌透传上游。
+
+## 验收场景
+
+- [ ] **V97**　旧客户端与新版探测分别运行。预期版本行为符合所选协议且不串会话。
+- [ ] **V98**　只读工具权限尝试付费生成或指定其他租户。预期拒绝且无上游请求。
+- [ ] **V99**　同一确认重复调用。预期最多一笔消费，过期或变参确认无效。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g34/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G34.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G35</b>　WebSocket 文本调用与流控</summary><button class="copy" data-id="promptG35">复制本卡提示词</button><pre id="promptG35"># G35 · WebSocket 文本调用与流控
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G30。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/ws、internal/app/phase2/ws.go、docs/ws、test/phase2/g35，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 新增 /gw/v1/ws，服务端 Bearer 或浏览器 Origin 校验与一次性短票。绑定项目并逐消息鉴权，禁长期密钥入 URL。
+2. 按帧版本定义创建、取消、内容、usage、错误和终点。连接写入串行，每请求单独幂等、授权与预算，限制并发与缓冲。
+3. 处理慢读、断线、Key 吊销、排空与查询。复用引擎和取消语义，明确本期为文本请求多路复用。
+
+## 验收场景
+
+- [ ] **V100**　同连接两路流取消一路。预期兄弟流正常结束，费用分别结算。
+- [ ] **V101**　断线重连后重复操作。预期只查原状态，无二次发送或重复成功帧。
+- [ ] **V102**　票据重放、撤销后发新请求、超限帧。预期及时拒绝，回收配额与协程。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g35/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G35.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G36</b>　订单与收款回调框架</summary><button class="copy" data-id="promptG36">复制本卡提示词</button><pre id="promptG36"># G36 · 订单与收款回调框架
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G29。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/payments/core、internal/payments/inbox、internal/console/orders、internal/app/phase2/payments.go、test/phase2/g36，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 设计一张订单多次支付尝试。服务端锁定签约主体、用户、商品、金额、币种和渠道，转换最小货币单位时做精度检查。
+2. 回调先按渠道验签和校验归属，持久化 inbox 后按协议应答。查单与回调共用状态机，事件唯一键、支付事实唯一键、履约唯一键分离。
+3. 在短事务内写真实入款、权益批次和 outbox，处理迟到成功、多收暂挂、超时关单和安全补偿。
+
+## 验收场景
+
+- [ ] **V103**　相同回调并发100次并同时主动查单。预期只有一次入款和权益发放。
+- [ ] **V104**　同一订单两次真实支付成功。预期两笔入款，一次履约，另一笔进入退款差异队列。
+- [ ] **V105**　仅前端成功跳转或签名有效但商户金额不符。预期不发权益，异常可定位。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g36/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G36.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G37</b>　支付宝收款与退款适配</summary><button class="copy" data-id="promptG37">复制本卡提示词</button><pre id="promptG37"># G37 · 支付宝收款与退款适配
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G36。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/payments/alipay、internal/app/phase2/alipay.go、docs/payments/alipay、test/phase2/g37，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 核实商户主体和服务类目获批范围，实现电脑网站支付及获批的手机网站支付。使用独立渠道请求号和服务端返回地址。
+2. 按官方规则完成通知验签、应用与卖家校验、金额精确转换、查询、关单、退款、退款查询和账单下载。
+3. 签名材料只存安全引用。单元向量与已授权沙箱分列，不把模拟成功记成商户可用。
+
+## 验收场景
+
+- [ ] **V106**　重复异步通知和用户先返回。预期确认真实成功后仅发一次权益。
+- [ ] **V107**　错误 app_id、商户或金额小数位。预期拒绝入账并记录异常。
+- [ ] **V108**　退款应答丢失。预期先按原退款标识查证，避免新建重复退款。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g37/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G37.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G38</b>　微信支付 API v3 适配</summary><button class="copy" data-id="promptG38">复制本卡提示词</button><pre id="promptG38"># G38 · 微信支付 API v3 适配
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G36。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/payments/wechat、internal/app/phase2/wechat.go、docs/payments/wechat、test/phase2/g38，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 接入 Native 下单和二维码状态，移动环境按已获批产品区分 H5 与 JSAPI。绑定 appid、mchid、商户订单和币种。
+2. 使用官方验证流程验签解密回调，支持渠道公钥或平台证书更新、主动查单、关单、原路退款和交易资金账单。
+3. 测试向量用隔离密钥。处理二维码过期、通知乱序、退款受理后失败，不依赖浏览器截图判成功。
+
+## 验收场景
+
+- [ ] **V109**　二维码过期后原单迟到成功。预期保留支付事实并按履约或差异策略处理。
+- [ ] **V110**　未知验签材料或金额不符。预期不解锁权益并告警，安全更新后可补查。
+- [ ] **V111**　同一退款请求超时。预期使用原退款号查询，待确认期间不重复退款。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g38/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G38.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G39</b>　信用卡托管收银与争议接入</summary><button class="copy" data-id="promptG39">复制本卡提示词</button><pre id="promptG39"># G39 · 信用卡托管收银与争议接入
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G36。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/payments/card、internal/app/phase2/card.go、docs/payments/card、test/phase2/g39，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 按签约主体、目标市场、币种与许可选择已获准的银联收单或国际卡渠道。未核准时仅做测试模式并明确阻塞。
+2. 使用托管收银和服务端订单，接入 3DS、异步成功、失败、退款、拒付、争议证据和出款核对，区分授权、扣款与到账。
+3. 不经自有后端收集或存储 PAN 和 CVC。回调按渠道要求基于原文验签，支付对象与订单归属、金额和币种一致才可履约。
+
+## 验收场景
+
+- [ ] **V112**　验证挑战未完成或支付处理中。预期不得提前发权益。
+- [ ] **V113**　支付成功和退款回调乱序。预期查渠道状态后收敛，重复事件无二次履约。
+- [ ] **V114**　拒付到达时用户已消费。预期分离争议、风险敞口和已用成本，不抹掉原记录。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g39/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G39.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G40</b>　退款、拒付、对账与开票</summary><button class="copy" data-id="promptG40">复制本卡提示词</button><pre id="promptG40"># G40 · 退款、拒付、对账与开票
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G30、G37、G38、G39。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/payments/reconcile、internal/payments/refunds、internal/retail/invoice、internal/ops/finance、cmd/worker/phase2finance.go、test/phase2/g40，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 退款先锁同一购买批次的可退已付权益，扣除已用、待核与在途退款，排除赠送额度；退款结果不明保持冻结。
+2. 按日核对订单与支付、支付与银行净到账、权益与客户消费、供应商执行与成本。区分手续费、汇差和跨日到账，差异工单双人复核。
+3. 按主体、币种及税务政策生成对账单、发票申请和冲红关联。处理拒付及申诉结果，保存账单原始摘要与追溯链。
+
+## 验收场景
+
+- [ ] **V115**　退款争抢同一批次可用额度。预期不可同时消费或超退，失败仅归还一次。
+- [ ] **V116**　内部对账无差异但供应商有已执行正费用。预期独立跨账核查告警，不自动销账。
+- [ ] **V117**　一笔跨日到账附手续费及部分退款。预期净额重算一致，开票及冲红可追溯。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g40/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G40.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G41</b>　财务前台和独立运营后台</summary><button class="copy" data-id="promptG41">复制本卡提示词</button><pre id="promptG41"># G41 · 财务前台和独立运营后台
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G27、G40。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 web/console/src/billing、web/ops、internal/ops/admin、internal/console/billing、test/phase2/g41，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 实现客户订单、结算、服务包、账单下载、发票、退款进度与欠费通知，明确已付、赠送、冻结与可用值。
+2. 运营端独立域和会话，提供用户、租户、渠道、商品、风控、争议和异常队列。关键改价、退款与调账强验证、双人复核、审计留痕。
+3. 从订单或 request_id 跳转各自授权可见的追踪。导出按当前权限复核，受控下载、避免表格公式注入。
+
+## 验收场景
+
+- [ ] **V118**　客户从控制台访问运营接口。预期禁止跨域提权，不显示采购价。
+- [ ] **V119**　退款发起者尝试审批自己的操作。预期拒绝并记录审核轨迹。
+- [ ] **V120**　导出期间撤销财务角色。预期生成或下载阶段复查后拒绝。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+npm --prefix web run e2e -- g41
+go test -v -count=1 -race ./test/phase2/g41/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G41.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G42</b>　模拟渠道目录与健康指标</summary><button class="copy" data-id="promptG42">复制本卡提示词</button><pre id="promptG42"># G42 · 模拟渠道目录与健康指标
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G30。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/provider/simulated、internal/channel、internal/config/simulated、internal/app/phase2/channel.go、internal/ops/channel、docs/operations/simulated、test/phase2/g42，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 保留 G12 test-only 回环约束。生成两组可控模拟渠道，包含区域、版本、合成价目、虚拟配额、服务等级、能力与隔离开关。
+2. 接线 G30 双账，固定模拟输入、输出、缓存、阶梯、最低费、汇率口径与成本上界。禁止外域访问、透传真实凭证与隐式二次发送。
+3. 采集模拟部署 TTFT、吞吐、在途、拒绝率、错误、冷却与样本量，绑定合成数据来源与时钟，支持可重放序列。
+
+## 验收场景
+
+- [ ] **V121**　回环测试配置误置生产或提交非回环地址。预期启动或发布拒绝，不放宽已有测试边界。
+- [ ] **V122**　模拟价目含遗漏计价项或部署失效。预期禁止进入候选集，客户资金无误扣。
+- [ ] **V123**　模拟完整调用、失败及补差。预期通过 G30 对账，记录与数据源均明确标注模拟。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g42/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G42.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G43</b>　指标优先与可解释渠道路由</summary><button class="copy" data-id="promptG43">复制本卡提示词</button><pre id="promptG43"># G43 · 指标优先与可解释渠道路由
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G42。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/routing/metrics、internal/routing/policy、internal/ops/routepreview、web/ops/src/routing、test/phase2/g43，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 先按合同资格、版本、地域、留存、能力、余额、明示偏好和健康硬过滤，再做 latency、throughput、balanced、economy、contract 排序。
+2. 按部署、地域、任务及长度桶取首正文延时和成功率，处理冷启动、长尾、缺样、预热缓存和熔断。相同得分稳定打散。
+3. 版本化记录候选拒因、选中理由和策略快照，按角色脱敏解释。静态策略和熔断可独立回退。
+
+## 验收场景
+
+- [ ] **V124**　便宜部署违反地域或版本。预期永不选中，用户可见安全拒因。
+- [ ] **V125**　同一模型早到角色帧、延迟正文。预期按首个可交付内容测 TTFT。
+- [ ] **V126**　样本稀少或指标过期。预期使用保守先验与静态回退，不绕过合同。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g43/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G43.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G44</b>　合成数据约束与贡献规划</summary><button class="copy" data-id="promptG44">复制本卡提示词</button><pre id="promptG44"># G44 · 合成数据约束与贡献规划
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G43。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 optimization/phase2、internal/routing/plancheck、docs/routing/optimizer、test/phase2/g44，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 用配套 planner 算例作交叉验证，输入按桶需求、净收入、全尝试成本、预计退款与容量。硬性满足资格、最低服务、SLO、预算、RPM、TPM 和并发资源约束。
+2. 求解预期贡献最大化，先验证连续解再验证整数或带余量分配，比较可行静态基线。禁止直接平均 p95，关注超标概率和不确定性。
+3. 输出版本、生效期、适用范围、分配量、影子价格、约束余量及无解原因。规划服务不运行在请求同步路径。
+
+## 验收场景
+
+- [ ] **V127**　配套每分钟1000请求基准。预期A 获交互200及批量400，B 获交互400，预计贡献11元。
+- [ ] **V128**　缩紧交互超标率至3%。预期整数解 A 最多承接109次交互，复核全部限制。
+- [ ] **V129**　容量不足或输入异常。预期返回明确无解或拒绝，不发布违规策略。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+python3 -m unittest discover -s optimization/phase2 -v
+go test -v -count=1 -race ./test/phase2/g44/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G44.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G45</b>　在线计划分配与影子试验</summary><button class="copy" data-id="promptG45">复制本卡提示词</button><pre id="promptG45"># G45 · 在线计划分配与影子试验
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G44。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/routing/allocation、internal/app/phase2/route.go、internal/ops/experiments、web/ops/src/experiments、test/phase2/g45，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 校验计划签名、资格版本、过期时间与余量，按桶和部署向副本分配短周期配额，防止各节点独享全局容量。
+2. 逐请求重新校验资格、实时并发、预算和剩余时间。影子模式仅记录本来会选谁，不发送第二份请求。受限探索使用独立授权流量。
+3. 比较模拟服务覆盖率、贡献、合成反馈和分层质量，隔离共享容量干扰。只在回环模拟租户中验证灰度逻辑，设快速回退与禁止新准入开关。
+
+## 验收场景
+
+- [ ] **V130**　两个副本同时争抢最后容量。预期总授权不超限，租约未知时保守处理。
+- [ ] **V131**　计划过期或熔断状态变化。预期合规静态回退或拒绝，绝不选中被禁部署。
+- [ ] **V132**　影子对照与回环模拟请求同时运行。预期供应商实际调用次数不增加，未选方案收益仅标估算。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g45/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G45.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G46</b>　授权 auto 选模与质量评估</summary><button class="copy" data-id="promptG46">复制本卡提示词</button><pre id="promptG46"># G46 · 授权 auto 选模与质量评估
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G45。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 internal/routing/auto、internal/ops/evaluation、web/console/src/modelpolicy、bench/quality、test/phase2/g46，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 固定模型保持原版本，auto 必须有项目授权和客户显式选择，在获批模型池里按能力、价格上限和质量证书决策。
+2. 按客服、代码、中文、多步、长上下文构建脱敏或授权离线集，区分任务质量门槛、延时和样本偏差。变更部署后证书失效。
+3. 展示实际模型和允许范围。禁止默默换模、发送原文给外部分类器、并行付费探测或重复执行工具。
+
+## 验收场景
+
+- [ ] **V133**　Key 只允许固定模型而请求 auto。预期拒绝，不跨模型降级。
+- [ ] **V134**　低价模型质量证书过期或工具不等价。预期退出候选，遵守原消费上限。
+- [ ] **V135**　试验整体质量上升但关键分桶跌破约定。预期该分桶停用，退回已验收固定策略。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g46/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G46.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G47</b>　确定性安全与故障回归</summary><button class="copy" data-id="promptG47">复制本卡提示词</button><pre id="promptG47"># G47 · 确定性安全与故障回归
+
+你在 L-AI Gateway 二期仓库中工作。请直接实现本卡、补齐测试并形成可复查的补丁。前置为 G31、G32、G33、G34、G35、G41、G46。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+允许写入 test/phase2/faults、docs/runbooks/phase2、tools/phase2、test/phase2/g47，另可新增本卡报告。先补充可复现的失败断言，再实现和复验。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 复用一期可控回环上游与隔离 PG，验证 H2、H3、WS、API、SDK、CLI、MCP 与三类支付的信任边界。用同步屏障、固定种子和可控时钟复现故障。
+2. 覆盖授权撤销传播、跨租户查询、部分写、PG 提交不明、outbox 重放、回调乱序、证书轮换和策略回退。
+3. 保存每个场景的触发点、故障、断言、恢复步骤和核账证据。无真实模型调用、无容量或长稳验收。
+
+## 验收场景
+
+- [ ] **V136**　同连接两个流中一路慢读被取消。预期另一流继续，取消流停止并释放资源。
+- [ ] **V137**　写入结果不明并遇到重复请求。预期不重复执行、收费或发权益。
+- [ ] **V138**　旧版本回退同时仍有支付通知。预期保留接收与补账能力，无账务断点。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -count=1 -race ./test/phase2/g47/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G47.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details><details><summary><b>G48</b>　独立联合功能与支付测试验收</summary><button class="copy" data-id="promptG48">复制本卡提示词</button><pre id="promptG48"># G48 · 独立联合功能与支付测试验收
+
+你在 L-AI Gateway 二期仓库中工作。只读验证并写独立报告。前置为 G47。核对集成版本、相关报告与负责人记录，缺前置时列出影响，仅推进独立工作。
+
+## 开始与边界
+
+先读仓库及子目录 `AGENTS.md`、一期相关设计和合同、二期方案与本卡验收项。运行以下只读检查。
+
+```bash
+git rev-parse HEAD
+git status --short --untracked-files=all
+python3 tools/plan.py check
+python3 tools/plan.py status
+```
+
+写入范围为仅本卡报告，不改任何源码、测试、配置。验证在隔离副本执行。路径是新开发建议，按 G21 确认映射。已有等价模块优先复用。跨界修改需先记录最小合同变化、兼容测试及受影响卡，继续独立部分，不擅改公共契约。保留未提交及未跟踪文件，不清库、不提交推送、不改 progress、不执行 accept、不递归派工。
+
+模型调用仅用隔离的回环合成上游，不接真实模型供应商，不安排容量、长稳或生产放量。支付必须按实际渠道协议实现适配，使用隔离向量或另获批准的渠道测试模式；禁止真实扣款、生产调用、输出密钥或请求正文。客户按逻辑请求记 CNY nanos，平台按物理尝试记 USD nanos，未确证费用不得释放或重发。
+
+## 工作步骤
+
+1. 只读核对所有 G21–G47 工程证据、独立评审和同一集成版本。只判定模拟供应商下功能和支付测试，保持原生产决策不变。
+2. 按入口、角色、项目、模型和支付渠道输出准入矩阵。独立区分支付适配代码、签名模拟、获准沙箱或官方测试模式、未验证及生产未核准。
+3. 逐项核验功能和账务回退。缺渠道测试条件只判对应项待证，不伪造沙箱通过。商户资质和真实收单开通不作为本轮代码功能的必要条件。
+
+## 验收场景
+
+- [ ] **V139**　五端请求及三类支付核验。预期模型仅回环，支付模拟和渠道测试分栏，生产列不在范围。
+- [ ] **V140**　任一资金风险、隔离失败或已授权测试出现错误。预期对应功能 BLOCK 并列最小修复清单。
+- [ ] **V141**　功能证据齐备。预期仅提交二期功能验收建议，缺支付沙箱证据单列 NEED_EVIDENCE，不改生产开关。
+
+## 验证与交付
+
+命令在目标仓库根执行。若已有等价命令或子模块，按 G21 的映射执行并在报告说明替换关系。测试需有实际断言；Go 集成测试目录应运行对应场景或驱动真实前端及 SDK 测试，不能只检查文件存在。未就绪的环境如实标注。
+
+```bash
+go test -v -race -count=1 ./test/phase2/...
+git diff --check
+git status --short
+```
+
+按 `templates/report.md` 在 `reports/G48.md` 保存基线、变更、逐编号测试、命令、退出码、跳过项、证据、风险与回退，已有报告另存修订。独立评审会话只读核验原始断言、越权和重复副作用。输出 READY_FOR_REVIEW、BLOCK 或 NEED_EVIDENCE。不得自动验收或改变上线结论。
+</pre></details></main>
+<script>
+const el=id=>document.getElementById(id);
+function compute(cap,limit){
+ let best=-1,i=0,j=0;
+ for(let u=0;u<=600;u++){
+   if(11*u+600>600*limit+1e-6)continue;
+   for(let v=0;v<=400;v++){
+    if(u+v>cap||1200*u+1800*v>1200000||3.5*u+5*v>3000)break;
+    let score=6400+3*u+10*v;
+    if(score>best){best=score;i=u;j=v}
+   }
+ }
+ return {i,j,profit:best/1000,risk:(600+11*i)/600}
+}
+function change(){let c=+el('ca').value,k=+el('eps').value,z=compute(c,k);
+ let txt=(id,s)=>el(id).textContent=s;
+ txt('nc',c);txt('ne',k+'%');txt('ac','交互 · A　'+z.i);txt('bc','B　'+(600-z.i));txt('ab','批量 · A　'+z.j);txt('bb','B　'+(400-z.j));el('am').style.width=(z.i/6)+'%';el('bm').style.width=(z.j/4)+'%';
+ txt('money','¥'+z.profit.toFixed(3));txt('bad',z.risk.toFixed(3)+'%');
+ txt('why', c===0?'渠道 A 关闭，渠道 B 接收全部请求。':z.j<400?'A 的份额不足以接下所有批量，先分给单位节约最多的请求。':z.i+z.j<c?'A 尚余 '+(c-z.i-z.j)+' 个名额，受交互首字目标或其他资源约束，不能继续分配。':'A 已分配完。先满足批量需求，其余 A 份额用于交互。');
+}
+el('reset').onclick=()=>{el('ca').value=600;el('eps').value=5;change()};
+el('ca').oninput=el('eps').oninput=change;change();
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{let p=el(b.dataset.id);try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);let s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已选中，请手动复制'}setTimeout(()=>b.textContent='复制本卡提示词',2800)});
+if('IntersectionObserver' in window){let obs=new IntersectionObserver((entries)=>{for(const a of entries)if(a.isIntersecting)document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('active',x.hash==='#'+a.target.id))},{rootMargin:'-10% 0px -60% 0px'});document.querySelectorAll('h2,#lab,#cards').forEach(x=>obs.observe(x))}
+</script></body></html>
